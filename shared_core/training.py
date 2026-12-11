@@ -1,4 +1,4 @@
-"""Chapter 1 FP32 fitting and data preparation for the DT01 extension."""
+"""FP32 model fitting, data preparation, and transfer-learning helpers for HamCNN."""
 
 import numpy as np
 import torch
@@ -100,11 +100,11 @@ def prepare_data(config, paths):
             include_ohc="ohc" in config["variables"],
         )
     )
-    if config["experiment"] == "DT01":
+    if config["experiment"] == "DT01" or config.get("align_sst_months"):
         sst_months = obs["sst"].time.dt.strftime("%Y-%m").values
         label_months = obs["enso"].time.dt.strftime("%Y-%m").values
         if not np.array_equal(sst_months, label_months):
-            raise ValueError("DT01 observation fields and labels have different calendar months")
+            raise ValueError("Observation SST fields and ENSO labels have different calendar months")
         obs["sst"] = obs["sst"].assign_coords(time=obs["enso"].time)
     obs = align_ohc_months(obs)
     validate_fields(obs, config, "observations", expected_months=1860)
@@ -200,7 +200,9 @@ def make_net(params, config, device):
 
 
 def fit_trial(net, train, pretrain, config, params):
+    """Fit one trial; for transfer learning, pretrain on CMIP6 then reset optimizer/history before fine-tuning."""
     if pretrain is not None:
+        # Match pretraining epochs to sampled max_epochs when same_as_finetuning is enabled.
         pretrain_epochs = (
             params["max_epochs"]
             if config.get("pretrain_epoch_rule") == "same_as_finetuning"

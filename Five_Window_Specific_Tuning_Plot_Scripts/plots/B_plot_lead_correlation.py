@@ -6,14 +6,21 @@ for this window; the figure does not establish an independent untouched test.
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import FORECAST_MONTHS, SELECTED_WINDOWS, get_dl_sources, load_forecasts
-from analysis_output import save_figure
-from comparison_axes import CORRELATION_TICK_STEP, axis_ticks, correlation_limits
-from plot_style import add_compact_figure_legend, compact_source_legend_label, configure_publication_style, dataset_color, style_open_axes
+from lib.analysis_output import save_figure
+from lib.comparison_axes import CORRELATION_TICK_STEP, axis_ticks, correlation_limits
+from lib.plot_style import add_compact_figure_legend, compact_source_legend_label, configure_publication_style, dataset_color, style_open_axes
 
 
 # =============================================================================

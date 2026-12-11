@@ -6,16 +6,23 @@ curves start in the first forecast month and follow leads 1 through 12.
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import FORECAST_MONTHS, SELECTED_WINDOWS, get_dl_sources, load_forecasts
-from analysis_output import save_figure
 from B_plot_lead_correlation import average_monthly_forecasts
-from comparison_axes import axis_ticks, expanded_limits
-from plot_style import (
+from lib.analysis_output import save_figure
+from lib.comparison_axes import axis_ticks, expanded_limits
+from lib.plot_style import (
     add_shared_axis_labels, configure_publication_style, mm_to_inches,
     source_panel_grid_5x2, style_open_axes, style_source_panel_axes_5x2,
 )

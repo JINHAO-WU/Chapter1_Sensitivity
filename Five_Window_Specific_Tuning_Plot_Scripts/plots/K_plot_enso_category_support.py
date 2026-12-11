@@ -1,4 +1,10 @@
-"""Plot monthly NOAA Niño3.4 class counts for the five selected windows."""
+"""Plot monthly NOAA Niño 3.4 class counts across the five 30-year windows (Manuscript Fig. S3).
+
+Uses symmetric inclusive thresholds (+/-0.5 and +/-1.5 °C) from lib/enso_categories.py.
+"""
+
+from pathlib import Path
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -6,10 +12,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import FIGURE_ROOT, SELECTED_WINDOWS
-from analysis_output import check_output_paths, save_table, table_output_path
-from enso_categories import classify_nino, load_observed_index
-from plot_style import configure_publication_style, figure_output_paths, mm_to_inches, save_publication_figure
+from lib.analysis_output import check_output_paths, save_table, table_output_path
+from lib.enso_categories import classify_nino, load_observed_index
+from lib.plot_style import configure_publication_style, figure_output_paths, mm_to_inches, save_publication_figure
 
 
 # =============================================================================

@@ -1,13 +1,20 @@
 """Compare the monthly NOAA and HadISST indices over the full record and five windows."""
 
+from pathlib import Path
+import sys
+
 import matplotlib.pyplot as plt
 from matplotlib.dates import DateFormatter, YearLocator
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import SELECTED_WINDOWS, USE_DETRENDED_TARGETS
-from analysis_output import save_figure
-from enso_categories import load_observed_index
-from plot_style import configure_publication_style, dataset_color, mm_to_inches, style_open_axes
+from lib.analysis_output import save_figure
+from lib.enso_categories import load_observed_index
+from lib.plot_style import configure_publication_style, dataset_color, mm_to_inches, style_open_axes
 
 
 # User configuration

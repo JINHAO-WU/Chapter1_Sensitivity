@@ -1,11 +1,18 @@
 """Plot skill for rolling three-month target seasons from the same forecast."""
 
+from pathlib import Path
+import sys
+
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import FORECAST_MONTHS, MAIN_WINDOW, SELECTED_WINDOWS, USE_DETRENDED_TARGETS, load_forecasts
-from analysis_output import save_figure
 from C_plot_month_lead_correlation import (
     WINDOW_DATE_TITLE_PAD, WINDOW_TITLE_SIZE, calculate_month_lead_metrics,
     comparison_color_limits, make_figure,
 )
+from lib.analysis_output import save_figure
 
 
 # User configuration

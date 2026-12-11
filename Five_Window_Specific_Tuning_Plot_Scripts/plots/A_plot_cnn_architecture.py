@@ -1,8 +1,8 @@
-"""Build a NOAA CNN with illustrative coloured features and channel labels.
+"""Generate the illustrative HamCNN architecture schematic (Manuscript Fig. 1).
 
 Run directly with the project's PyTorch Python environment. PowerPoint is used
-in the background to render the same objects that remain editable in the PPTX.
-The PNG is a design preview; publication delivery follows author review.
+in the background to render editable PPTX, PDF, and PNG outputs under
+shared_assets/A_CNN_architecture/.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import xarray as xr
 
 
 # ==================== USER CONFIGURATION ====================
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = PROJECT_ROOT / "shared_assets" / "A_CNN_architecture"
 SST_INPUT = PROJECT_ROOT / "Data/Obs/SST/SST_NOAA_1871-2025.nc"
 FIRST_INPUT_MONTH = "1997-01"
@@ -861,7 +861,7 @@ def main():
     save_preview_checks()
     protected_unchanged = all(file_hash(Path(path)) == digest for path, digest in before.items())
     report = {
-        "status": "design draft awaiting author visual review; not a publication-ready claim",
+        "status": "illustrative schematic",
         "canvas_mm": [FIGURE_WIDTH_MM, FIGURE_HEIGHT_MM],
         "shape_convention": "channels × latitude × longitude; batch excluded",
         "architecture": {

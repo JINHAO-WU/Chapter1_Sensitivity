@@ -51,7 +51,7 @@ def read_json(path):
 
 
 def replace_output(temporary, destination):
-    """Bounded retry for short OneDrive/antivirus rename contention on Windows."""
+    """Retry atomic file replacement briefly on Windows file-lock contention."""
     for attempt in range(6):
         try:
             Path(temporary).replace(destination)

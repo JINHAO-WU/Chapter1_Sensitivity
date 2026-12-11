@@ -2,7 +2,8 @@
 **/Data/
 *.nc
 
-# Local-only archives, seminar decks, and heavy diagram assets
+# Local-only Chinese documentation, archives, seminar decks, and heavy diagram assets
+**/README_CN.md
 /archive/
 /Presentations/
 /shared_assets/
@@ -12,6 +13,7 @@
 **/Optuna/
 **/Tuned/
 **/figures/
+/Sensitivity_CNN_scripts/Results/
 **/tables/figure_data/
 **/tables/five_window_tuning/
 **/paired_monthly.csv
@@ -24,7 +26,7 @@
 *.sqlite
 *.sqlite3
 
-# Locks, temporary files, compressed archives, logs, and local agent configs
+# Locks, temporary files, compressed archives, and logs
 *.lock
 *.tmp
 *.incoming
@@ -32,9 +34,6 @@
 *.tar.gz
 ~$*
 debug.log
-/AGENTS.md
-/CLAUDE.md
-/.agents/
 
 # Python caches and notebook checkpoints
 __pycache__/

@@ -26,7 +26,7 @@ from A_basic_sources import (
     get_dl_sources,
     load_forecasts,
 )
-from enso_categories import classify_nino, event_order
+from lib.enso_categories import classify_nino, event_order
 
 
 # =============================================================================

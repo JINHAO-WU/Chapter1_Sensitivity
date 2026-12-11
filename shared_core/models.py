@@ -5,7 +5,12 @@ import torch.nn as nn
 
 
 class HamCNN(nn.Module):
-    """Convolutional neural network for multi-lead ENSO prediction."""
+    """Convolutional neural network for multi-lead Niño 3.4 prediction.
+
+    Architecture: three 2D convolutional layers with Tanh activations, two 2x2
+    max-pooling layers after conv1 and conv2 (reducing spatial dimensions by 4),
+    followed by two linear layers with no activation between them.
+    """
 
     def __init__(self, input_channels, leading_time, M_1=50, M_2=50, M_3=50, N_Num=50,
                  field_shape=(49, 144)):
@@ -27,6 +32,7 @@ class HamCNN(nn.Module):
             nn.Conv2d(M_2, M_3, kernel_size=(2, 4), stride=(1, 1), padding="same"),
             nn.Tanh(),
         )
+        # Two linear layers with no hidden activation between them.
         self.dense = nn.Sequential(
             nn.Flatten(),
             nn.Linear((height // 4) * (width // 4) * M_3, N_Num),

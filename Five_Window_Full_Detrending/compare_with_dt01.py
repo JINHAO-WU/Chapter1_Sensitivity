@@ -1,4 +1,4 @@
-"""Compare DT02 and archived DT01 forecasts on the same detrended labels."""
+"""Compare full-detrending and target-detrended (DT01) forecasts on identical Niño 3.4 labels."""
 
 import os
 import pickle

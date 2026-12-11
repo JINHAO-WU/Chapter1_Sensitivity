@@ -1,11 +1,15 @@
-"""Create Supplementary Figure S1 for the SODA–ORAS5 OHC300 splice.
+"""Create Supplementary Figure S1 and Table S1 statistics for the SODA–ORAS5 OHC300 splice.
 
 The figure and table describe the Pacific OHC300 arithmetic mean in
-60°S–60°N, 170–300°E. SODA and ORAS5 do not overlap in time, so the
+60°S–60°N, 170–300°E using population standard deviation and variance (ddof=0).
+SODA (1871–1957) and ORAS5 (1958–2025) do not overlap in time, so the
 statistics are descriptive and are not a formal product-bias test.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
+import sys
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -13,10 +17,15 @@ from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 import xarray as xr
-from A_basic_sources import FIGURE_ROOT, PROJECT_ROOT
-from analysis_output import check_output_paths, save_table, table_output_path
 
-from plot_style import (
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
+from A_basic_sources import FIGURE_ROOT, PROJECT_ROOT
+from lib.analysis_output import check_output_paths, save_table, table_output_path
+
+from lib.plot_style import (
     DEFAULT_FIGURE_DPI,
     configure_publication_style,
     figure_output_paths,

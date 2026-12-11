@@ -92,6 +92,7 @@ class ENSODataset(Dataset):
         return torch.tensor(data_x, dtype=torch.float32), torch.tensor(data_y, dtype=torch.float32)
 
     def __len__(self):
+        # For a 30-year (360-month) window and 18 leads: 336 samples (6-month input) or 330 (12-month input).
         return len(self.enso) - self.leading_time - self.input_length
 
 

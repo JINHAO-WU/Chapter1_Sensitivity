@@ -35,7 +35,7 @@ EXPERIMENTS = {
     "target_detrending": {
         "detrended": True,
         "results_root": DETRENDING_ROOT,
-        "figure_root": DETRENDING_ROOT / "figures/five_window_tuning",
+        "figure_root": DETRENDING_ROOT / "figures",
         "table_root": DETRENDING_ROOT / "tables/five_window_tuning",
         "observation_paths": DETRENDING_OBSERVATION_PATHS,
     },
@@ -74,8 +74,8 @@ PREDICTIONS_ROOT = RESULTS_ROOT / "Predictions"
 SELECTED_WINDOWS = ((1876, 1905), (1906, 1935), (1935, 1964),
                     (1966, 1995), (1996, 2025))
 MAIN_WINDOW = (1996, 2025)
-INPUT_MONTHS = 6
-FORECAST_MONTHS = 18
+INPUT_MONTHS = 6  # months of gridded input (6 -> 336 samples, 12 -> 330 samples per 30-yr window)
+FORECAST_MONTHS = 18  # forecast horizon in months (test_time_index stores lead-1 date; lead L = lead1 + L - 1)
 FIGURE_ROOT = _ACTIVE["figure_root"]
 TABLE_ROOT = _ACTIVE["table_root"]
 RECORD_START_YEAR, RECORD_END_YEAR = 1871, 2025

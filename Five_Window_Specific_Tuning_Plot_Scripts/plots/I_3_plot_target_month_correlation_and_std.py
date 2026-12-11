@@ -1,10 +1,17 @@
 """Plot paired Niño3.4 skill and spread by calendar target month."""
 
+from pathlib import Path
+import sys
+
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import FIGURE_ROOT
-from analysis_output import check_output_paths, save_table, table_output_path
+from B_plot_lead_correlation import MIN_SAMPLES, REFERENCE_R
 from I_2_plot_nino34_variant_time_series import (
     OBSERVATION_COLOR,
     OBSERVATION_LABEL,
@@ -17,10 +24,10 @@ from I_2_plot_nino34_variant_time_series import (
     prediction_color,
     plt,
 )
-from B_plot_lead_correlation import MIN_SAMPLES, REFERENCE_R
-from comparison_axes import axis_ticks, expanded_limits
+from lib.analysis_output import check_output_paths, save_table, table_output_path
+from lib.comparison_axes import axis_ticks, expanded_limits
 from matplotlib.lines import Line2D
-from plot_style import (
+from lib.plot_style import (
     configure_publication_style,
     figure_output_paths,
     save_publication_figure,

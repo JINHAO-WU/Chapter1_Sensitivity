@@ -10,13 +10,20 @@ The active manuscript workflow evaluates **detrended Niño 3.4 targets** (`Five_
 
 ```text
 Chapter1_Sensitivity/
-├─ shared_core/                              Shared CNN model, data loaders, Optuna TPE search & provenance utils
+├─ shared_core/                              Shared CNN model, data loaders, Optuna TPE search & registry
+│  ├─ experiment_registry.py                 Shared 10-experiment definitions, CMIP6 lists & window/data builders
+│  ├─ Readme_CMIP6.txt                       Canonical 10- and 20-model CMIP6 member lists shared across runs
 │  ├─ models.py                              HamCNN architecture (3 Conv+Tanh blocks, 2 MaxPool, 2 Linear layers)
 │  ├─ data_utils.py                          Sliding-window PyTorch Dataset and seeding utilities
 │  ├─ read_data.py                           NetCDF SST/OHC/Niño 3.4 reader
 │  ├─ training.py                            FP32 training/refit & transfer-learning (`same_as_finetuning`) helpers
 │  ├─ optuna_tpe_search.py                   Resumable Optuna TPE search with persisted sampler checkpoints
 │  └─ pipeline_utils.py                      Atomic JSON/pickle I/O, OS locks, and SHA-256 provenance helpers
+├─ Sensitivity_CNN_scripts/                  Local / VS Code HamCNN training & evaluation entry (uses shared_core)
+│  ├─ A_Parameter_set.py                     Top-level configuration (experiment, data mode, window, auto/manual params)
+│  └─ A_Main_Run.py                          Direct training & evaluation runner (GPU/CPU auto-select)
+├─ Parameter_Research_Optuna/                Local / VS Code Optuna TPE search entry (uses shared_core)
+│  └─ optuna_tpe_search.py                   Top-level resumable Optuna TPE search runner (GPU/CPU auto-select)
 ├─ Five_Window_Nino34_Target_Detrending/     Active detrended-target experiment (verification, tables & JASMIN sync)
 │  ├─ combined_config.py                     Paths, window definitions & archived provenance path resolver
 │  ├─ verify_batch.py                        Standalone 50/50 Optuna & seed-0 refit integrity verifier
@@ -33,9 +40,10 @@ Chapter1_Sensitivity/
 │  └─ plot_i2_dt02_vs_dt01.py                Time-series and lead-skill comparison figure script
 ├─ Five_Window_Specific_Tuning_Plot_Scripts/ Manuscript figure & supplementary table scripts
 │  ├─ A_basic_sources.py                     Central top-level configuration (`ACTIVE_EXPERIMENT` switch)
-│  ├─ A_plot_cnn_architecture.py             Fig. 1 CNN architecture diagram generator
 │  ├─ plot_all.py                            Batch runner for all available manuscript figures
-│  └─ export_paper_tables.py                 Exporter for Tables S2, S3, and S4
+│  ├─ export_paper_tables.py                 Exporter for Tables S2, S3, and S4
+│  ├─ lib/                                   Shared style, output, axis, ENSO-class & contribution helpers
+│  └─ plots/                                 16 standalone figure scripts (`A`–`K`, including Fig. 1 CNN diagram)
 ├─ Data/                                     (Local, gitignored) Obs/, CMIP6/, NMME/, and shared Detrended/ labels
 ├─ shared_assets/A_CNN_architecture/         (Local, gitignored) Editable Fig. 1 PPTX/PDF/PNG assets
 ├─ archive/                                  (Local, gitignored) Historical original-target & legacy shared-param runs
@@ -62,7 +70,7 @@ Scripts follow a flat research-script style: adjust parameters in the top-level 
    ```bash
    python Five_Window_Specific_Tuning_Plot_Scripts/plot_all.py
    python Five_Window_Specific_Tuning_Plot_Scripts/export_paper_tables.py
-   python Five_Window_Specific_Tuning_Plot_Scripts/A_plot_cnn_architecture.py
+   python Five_Window_Specific_Tuning_Plot_Scripts/plots/A_plot_cnn_architecture.py
    ```
 2. **Verify archived Optuna studies and seed-0 refit predictions**
    ```bash
@@ -70,7 +78,13 @@ Scripts follow a flat research-script style: adjust parameters in the top-level 
    python Five_Window_Nino34_Target_Detrending/compare_archive.py
    ```
    `verify_batch.py` checks all 50 detrended-target studies and predictions standalone without requiring local `archive/` baselines; `compare_archive.py` automatically includes paired original-target comparison tables when `archive/original_targets_five_window/Results/Predictions` is present locally.
-3. **Switch active experiment across all plotting scripts**
+3. **Run local training or Optuna TPE search in VS Code / PowerShell**
+   Edit the top-level configuration block in `Sensitivity_CNN_scripts/A_Parameter_set.py` or `Parameter_Research_Optuna/optuna_tpe_search.py`, then run:
+   ```bash
+   python Parameter_Research_Optuna/optuna_tpe_search.py
+   python Sensitivity_CNN_scripts/A_Main_Run.py
+   ```
+4. **Switch active experiment across all plotting scripts**
    Edit one line at the top of `Five_Window_Specific_Tuning_Plot_Scripts/A_basic_sources.py`:
    ```python
    ACTIVE_EXPERIMENT = "target_detrending"  # "target_detrending", "full_detrending", or "original"
@@ -78,9 +92,21 @@ Scripts follow a flat research-script style: adjust parameters in the top-level 
 
 ---
 
+## Running on an HPC Cluster (Slurm / JASMIN)
+
+Large-scale hyperparameter sweeps (1,000 Optuna TPE trials per experiment and window) were executed in FP32 on NVIDIA A100 GPUs on the JASMIN scientific computing facility (`orchid` partition) using Slurm job arrays, while post-processing and figure generation run in the same PyTorch environment locally or on the cluster:
+
+1. **Sync code and data**: Clone this repository onto the HPC workspace (`git clone <repo-url>`), place the NetCDF inputs under `Data/`, and install `requirements.txt` into your PyTorch/CUDA environment.
+2. **Submit jobs**:
+   - Single case/window: run `python Parameter_Research_Optuna/optuna_tpe_search.py` or `python Sensitivity_CNN_scripts/A_Main_Run.py` directly on an allocated GPU node.
+   - Multi-window / multi-configuration sweeps: submit a Slurm array job (`sbatch worker.sbatch`) mapping `$SLURM_ARRAY_TASK_ID` to `(experiment, window)` pairs. `shared_core/optuna_tpe_search.py` persists the SQLite study database and `TPESampler` RNG state after every trial, allowing seamless automatic checkpoint/requeue across 24-hour GPU allocations.
+3. **Verify and plot**: After jobs finish, keep or sync `Optuna/` and `Predictions/` into the active experiment directory and run `verify_batch.py`, `plot_all.py`, and `export_paper_tables.py`.
+
+---
+
 ## Manuscript Figure & Table Index
 
-| Manuscript Item | Script (`Five_Window_Specific_Tuning_Plot_Scripts/` unless noted) | Description |
+| Manuscript Item | Script (`Five_Window_Specific_Tuning_Plot_Scripts/plots/` unless noted) | Description |
 | --- | --- | --- |
 | **Fig. 1** | `A_plot_cnn_architecture.py` | Illustrative HamCNN architecture (6-month input → 18-month lead output; outputs to `shared_assets/A_CNN_architecture/`) |
 | **Fig. 2** | `B_plot_lead_correlation.py` | Lead 1–18 Pearson correlation for 10 training variants (`1996–2025`) |
@@ -98,8 +124,8 @@ Scripts follow a flat research-script style: adjust parameters in the top-level 
 | **Fig. S4** | `A_2_plot_NOAA_HadISST_nino34.py` | NOAA ERSSTv5 vs. HadISST1.1 detrended Niño 3.4 across the five windows |
 | **Fig. S5–S20** | `B`, `C`, `C_plot_three_month_target_season_correlation.py`, `D`, `E`, `G`, `H`, `I_2`, `I_3` | Multi-window (1876–1995), 3-month target season, and annual covariance-minus-variance diagnostics |
 | **Fig. S21** | `I_1_plot_NOAA_HadISST_20CMIP6_skill_gain.py` | 9-variant NOAA vs. HadISST skill comparison (`1996–2025`; pending completion of 8 supplemental HadISST JASMIN runs) |
-| **Tables S2–S4** | `export_paper_tables.py` | Selected hyperparameters (50 tasks), lead-6/12/18 correlations (full + 3dp), and lead-6 observed ENSO class counts |
-| **Table S5** | `export_paper_tables.py` (pending 8 HadISST runs) | 9-variant NOAA vs. HadISST summary table (`1996–2025`) |
+| **Tables S2–S4** | `../export_paper_tables.py` | Selected hyperparameters (50 tasks), lead-6/12/18 correlations (full + 3dp), and lead-6 observed ENSO class counts |
+| **Table S5** | `../export_paper_tables.py` (pending 8 HadISST runs) | 9-variant NOAA vs. HadISST summary table (`1996–2025`) |
 
 ---
 

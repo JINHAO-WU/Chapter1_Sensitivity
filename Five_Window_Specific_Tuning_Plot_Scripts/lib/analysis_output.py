@@ -9,7 +9,7 @@ import pandas as pd
 from matplotlib.transforms import Bbox
 
 import A_basic_sources as settings
-from plot_style import DEFAULT_FIGURE_DPI, DEFAULT_OUTPUT_FORMATS, figure_output_paths, save_publication_figure
+from .plot_style import DEFAULT_FIGURE_DPI, DEFAULT_OUTPUT_FORMATS, figure_output_paths, save_publication_figure
 
 # =============================================================================
 # User configuration

@@ -13,8 +13,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 _HERE = Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
+_PLOTS_DIR = _HERE / "plots"
+for _path in (_HERE, _PLOTS_DIR):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 import A_basic_sources as settings
 

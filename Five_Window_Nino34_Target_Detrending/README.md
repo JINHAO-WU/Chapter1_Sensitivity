@@ -1,38 +1,40 @@
 # Five-Window Niño 3.4 Target Detrending
 
-本目录统一管理去趋势目标（`DT01`、`DT01_Extended`、`DT01_20CMIP6`）的 10 种配置 × 5 个 30 年窗口（共 50 组已完成并通过校验的 Optuna TPE 搜索与 seed-0 重训结果），并作为论文正文与补充图表的主数据源。
+This directory consolidates the 50 verified detrended-target experiments (10 training configurations × 5 thirty-year windows across batches `DT01`, `DT01_Extended`, and `DT01_20CMIP6`), including Optuna TPE study verification, summary tables, paired baseline comparisons, and JASMIN artifact syncing.
 
-## 当前覆盖与核心摘要
+## Coverage and Shared Layout
 
-- **正式归档进度**：50/50 组（每组 1,000 次完整 trial + seed-0 权重与预测）已全部通过校验；8 组 `1996–2025` 补充 HadISST 配置正在 JASMIN `orchid` 集群运行，完成后接入。
-- **共用代码与数据位置**：
-  - 共用训练/搜索/校验模块已抽离至根目录 [`shared_core/`](../shared_core/)；
-  - 40 份去趋势 Niño 3.4 标签已合并至根目录 `Data/Detrended/`（通过 `combined_config.py` 路径解析自动路由，完整保留 `status/provenance.json` 原始键与 SHA-256 哈希）；
-  - 历史原始目标五窗基线已迁入本地 `archive/original_targets_five_window/`。
+- **Verified archive**: 50/50 tasks (1,000 completed Optuna TPE trials + seed-0 refit weights and predictions each) pass full provenance and checksum verification. Eight supplemental `1996–2025` HadISST variants are being completed on JASMIN `orchid`.
+- **Shared modules & data**:
+  - Shared training, Optuna search, model, and provenance utilities live in [`shared_core/`](../shared_core/).
+  - Detrended Niño 3.4 target labels (40 NetCDF files) live in the root `Data/Detrended/` directory and are resolved via `combined_config.py` without altering archived provenance keys or SHA-256 digests.
+  - Historical non-detrended baseline predictions (used optionally by `compare_archive.py`) reside locally under `archive/original_targets_five_window/`.
 
-## 常用脚本（项目根目录或本目录均可直接运行）
+## Usage
 
-```powershell
-# 1. 独立校验 50/50 去趋势 Optuna 与预测产物（无需本地 archive 基线）
+Run directly from the repository root or this directory using the project PyTorch environment:
+
+```bash
+# 1. Standalone 50/50 study & prediction integrity check (no legacy baseline required)
 python Five_Window_Nino34_Target_Detrending/verify_batch.py
 
-# 2. 汇总指标并（在本地 archive 基线存在时）生成与原始目标的配对对照表
+# 2. Compile lead metrics and (when local archive baselines exist) paired comparison tables
 python Five_Window_Nino34_Target_Detrending/compare_archive.py
 
-# 3. 绘制同配置去趋势 vs. 原始目标配对折线图
+# 3. Plot paired detrended vs. original-target skill curves
 python Five_Window_Nino34_Target_Detrending/plot_paired_lines.py
 
-# 4. 从 JASMIN 同步新增完成批次
+# 4. Sync newly completed runs from JASMIN
 python Five_Window_Nino34_Target_Detrending/sync_jasmin.py
 ```
 
-## 表格文件（轻量化追踪，其余大文件由 `.gitignore` 屏蔽）
+## Tracked Tables and Ignored Artifacts
 
-| 路径 | 内容 |
+| Path | Contents |
 | --- | --- |
-| `tables/task_coverage.csv` | 50 项任务的 Slurm 状态、完成 trial 数、最优参数与校验状态 |
-| `tables/lead_metrics.csv` | 逐配置、窗口、提前期的去趋势指标、原版基线指标与变化量 |
-| `tables/lead_counts_r_gt_0p5.csv` | 逐配置与窗口统计 `Pearson r > 0.5` 的提前期个数 |
-| `tables/DT01_product_gaps.csv` | NOAA 与 HadISST 逐窗口/提前期技巧差值对比 |
-| `tables/paper_tables/` | 由 `export_paper_tables.py` 导出的论文补充表（`Table_S2`、`Table_S3`、`Table_S4`） |
-| `Optuna/`、`Predictions/`、`figures/`、`tables/paired_monthly.csv` | 本地大产物，已由根 `.gitignore` 排除出 GitHub |
+| `tables/task_coverage.csv` | Slurm status, trial counts, winning hyperparameters, and verification status for all 50 tasks |
+| `tables/lead_metrics.csv` | Lead-by-lead correlation, RMSE, bias, and spread for detrended vs. original targets |
+| `tables/lead_counts_r_gt_0p5.csv` | Count of leads (`1–18`) with `Pearson r > 0.5` per configuration and window |
+| `tables/DT01_product_gaps.csv` | NOAA minus HadISST skill and RMSE differences across windows and leads |
+| `tables/paper_tables/` | Manuscript supplementary tables (`Table_S2`, `Table_S3`, `Table_S4`) exported by `export_paper_tables.py` |
+| `Optuna/`, `Predictions/`, `figures/`, `tables/paired_monthly.csv` | Large local artifacts excluded from GitHub via root `.gitignore` |

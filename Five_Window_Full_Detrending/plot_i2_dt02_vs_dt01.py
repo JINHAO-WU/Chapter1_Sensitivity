@@ -1,4 +1,4 @@
-"""Compare paired DT01 and independently tuned DT02 hindcasts in the I2 layout."""
+"""Compare target-detrended (DT01) and independently tuned full-detrending hindcasts in the I2 layout."""
 
 from pathlib import Path
 import sys
@@ -16,7 +16,7 @@ import pandas as pd
 import experiment_config as cfg
 from compare_with_dt01 import lead_metrics, read_prediction
 from shared_core.pipeline_utils import file_hash, read_json
-from Five_Window_Specific_Tuning_Plot_Scripts.plot_style import (
+from Five_Window_Specific_Tuning_Plot_Scripts.lib.plot_style import (
     configure_publication_style,
     save_publication_figure,
     style_open_axes,

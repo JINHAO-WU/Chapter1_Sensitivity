@@ -1,5 +1,8 @@
 """Compare fixed-lead Niño3.4 time series with lead-dependent skill and spread."""
 
+from pathlib import Path
+import sys
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -7,15 +10,19 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import (
     FIGURE_ROOT, FORECAST_MONTHS, MAIN_WINDOW, SELECTED_WINDOWS, USE_DETRENDED_TARGETS,
     get_dl_sources, load_forecasts,
 )
-from analysis_output import check_output_paths, save_table, table_output_path
 from B_plot_lead_correlation import REFERENCE_R, average_monthly_forecasts, calculate_lead_metrics
-from comparison_axes import correlation_limits, expanded_limits
 from I_1_plot_NOAA_HadISST_20CMIP6_skill_gain import get_comparison_source_pairs
-from plot_style import (
+from lib.analysis_output import check_output_paths, save_table, table_output_path
+from lib.comparison_axes import correlation_limits, expanded_limits
+from lib.plot_style import (
     configure_publication_style,
     dataset_color,
     figure_output_paths,

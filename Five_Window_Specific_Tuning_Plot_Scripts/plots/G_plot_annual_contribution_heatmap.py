@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import SELECTED_WINDOWS, get_dl_sources, load_forecasts
-from analysis_output import save_figure, save_table
-from annual_contributions import compute_all_contributions
-from comparison_axes import axis_ticks, expanded_limits, window_year_axis
-from enso_categories import load_observed_index, validate_observed_months
-from plot_style import configure_publication_style, dataset_color, mm_to_inches, style_open_axes
+from lib.analysis_output import save_figure, save_table
+from lib.annual_contributions import compute_all_contributions
+from lib.comparison_axes import axis_ticks, expanded_limits, window_year_axis
+from lib.enso_categories import load_observed_index, validate_observed_months
+from lib.plot_style import configure_publication_style, dataset_color, mm_to_inches, style_open_axes
 
 
 # =============================================================================

@@ -4,6 +4,9 @@ Run directly with the project PyTorch Python environment. All settings are below
 The index is observed monthly anomaly data, not a forecast or a skill metric.
 """
 
+from pathlib import Path
+import sys
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -11,9 +14,13 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import FIGURE_ROOT, OBSERVATION_PATHS, SELECTED_WINDOWS, USE_DETRENDED_TARGETS
-from analysis_output import check_output_paths, save_table, table_output_path
-from plot_style import configure_publication_style, figure_output_paths, mm_to_inches, save_publication_figure
+from lib.analysis_output import check_output_paths, save_table, table_output_path
+from lib.plot_style import configure_publication_style, figure_output_paths, mm_to_inches, save_publication_figure
 
 
 # =============================================================================

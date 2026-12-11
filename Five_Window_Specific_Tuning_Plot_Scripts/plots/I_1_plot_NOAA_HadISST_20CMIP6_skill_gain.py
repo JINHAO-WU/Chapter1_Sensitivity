@@ -1,21 +1,27 @@
 """Compare NOAA and HadISST forecast correlations across nine paired variants."""
 
+from pathlib import Path
 import pickle
+import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import (
     FORECAST_MONTHS, MAIN_WINDOW, PREDICTIONS_ROOT, USE_DETRENDED_TARGETS, get_dl_sources, load_forecasts,
     selected_prediction_file, validate_prediction_payload,
 )
-from analysis_output import save_figure
 from B_plot_lead_correlation import (
     B_LEAD_CORRELATION_STYLE, REFERENCE_R, average_monthly_forecasts, calculate_lead_metrics,
 )
-from comparison_axes import CORRELATION_TICK_STEP, axis_ticks, correlation_limits
-from plot_style import (
+from lib.analysis_output import save_figure
+from lib.comparison_axes import CORRELATION_TICK_STEP, axis_ticks, correlation_limits
+from lib.plot_style import (
     add_compact_figure_legend, add_shared_axis_labels, configure_publication_style, dataset_color,
     mm_to_inches, source_panel_grid_5x2, style_open_axes, style_source_panel_axes_5x2,
 )

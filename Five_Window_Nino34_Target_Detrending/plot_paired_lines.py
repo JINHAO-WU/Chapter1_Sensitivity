@@ -20,7 +20,7 @@ for _path in (_HERE.parent, _HERE):
 
 from combined_config import FIGURES, INPUT_MONTHS, LEADS, STATUS, TABLES, WINDOWS
 from compare_archive import write_csv
-from Five_Window_Specific_Tuning_Plot_Scripts.plot_style import (
+from Five_Window_Specific_Tuning_Plot_Scripts.lib.plot_style import (
     configure_publication_style, figure_output_paths, save_publication_figure, style_open_axes,
 )
 

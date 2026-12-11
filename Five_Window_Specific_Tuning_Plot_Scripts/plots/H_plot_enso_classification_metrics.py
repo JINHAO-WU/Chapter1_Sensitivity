@@ -7,17 +7,24 @@ using IDs from the corresponding full observed record.
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+_SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_ROOT))
+
 from A_basic_sources import SELECTED_WINDOWS, get_dl_sources, load_forecasts
-from analysis_output import save_figure, save_table
-from enso_categories import (class_metric_table, classification_counts,
-                             event_order, sampled_event_segments, source_event_catalog)
-from plot_style import (EVENT_COLORS, add_shared_axis_labels, configure_publication_style,
-                        disable_axis_grid, mm_to_inches, style_boxed_axes, style_colorbar,
-                        style_open_axes)
+from lib.analysis_output import save_figure, save_table
+from lib.enso_categories import (class_metric_table, classification_counts,
+                                 event_order, sampled_event_segments, source_event_catalog)
+from lib.plot_style import (EVENT_COLORS, add_shared_axis_labels, configure_publication_style,
+                            disable_axis_grid, mm_to_inches, style_boxed_axes, style_colorbar,
+                            style_open_axes)
 
 
 # =============================================================================
