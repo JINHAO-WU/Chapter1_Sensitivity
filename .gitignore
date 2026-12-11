@@ -2,8 +2,7 @@
 **/Data/
 *.nc
 
-# Local-only Chinese documentation, archives, seminar decks, and heavy diagram assets
-**/README_CN.md
+# Local-only archives, seminar decks, and heavy diagram assets
 /archive/
 /Presentations/
 /shared_assets/

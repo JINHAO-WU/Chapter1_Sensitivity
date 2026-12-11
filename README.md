@@ -1,5 +1,7 @@
 # Temporal and Training Sensitivities in Deep-Learning ENSO Forecasts (Chapter 1)
 
+*Language: **English** | [中文说明](README_CN.md)*
+
 Code and reproducible summary tables for evaluating how historical evaluation windows and training-data choices affect convolutional neural network (HamCNN) Niño 3.4 forecasts across leads 1–18 months.
 
 The active manuscript workflow evaluates **detrended Niño 3.4 targets** (`Five_Window_Nino34_Target_Detrending`) across five 30-year windows (`1876–1905`, `1906–1935`, `1935–1964`, `1966–1995`, `1996–2025`) and ten training configurations (50 window-specific Optuna TPE studies and seed-0 refits).
