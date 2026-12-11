@@ -1,0 +1,11 @@
+{
+  "logical_cpus": 32,
+  "available_ram_bytes": 20500221952,
+  "archive_free_bytes": 235552342016,
+  "cuda_devices": [
+    {
+      "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "vram_bytes": 12792037376
+    }
+  ]
+}

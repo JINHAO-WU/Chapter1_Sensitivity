@@ -1,0 +1,426 @@
+{
+  "checked_at_utc": "2026-12-11T09:42:24.073282+00:00",
+  "batches": {
+    "DT01": {
+      "job": 11447762,
+      "accounting": {
+        "3": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "7": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "8": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "9": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "0": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "1": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "2": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "4": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "5": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "6": [
+          "COMPLETED",
+          "0:0"
+        ]
+      },
+      "runs": {
+        "DT01_HadISST_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_NOAA_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_NOAA_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_NOAA_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_NOAA_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_NOAA_1996_2025_seed0": [
+          1000,
+          true
+        ]
+      }
+    },
+    "DT01_Extended": {
+      "job": 11616379,
+      "accounting": {
+        "0": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "1": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "2": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "3": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "4": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "5": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "6": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "7": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "8": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "9": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "10": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "11": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "12": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "13": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "15": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "16": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "17": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "18": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "19": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "21": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "22": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "23": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "24": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "25": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "27": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "28": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "29": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "14": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "20": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "26": [
+          "COMPLETED",
+          "0:0"
+        ]
+      },
+      "runs": {
+        "DT01_Extended_10CMIP6_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_10CMIP6_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_10CMIP6_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_10CMIP6_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_10CMIP6_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_TL_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_TL_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_TL_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_TL_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10CMIP6_TL_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10MIROC6_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10MIROC6_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10MIROC6_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10MIROC6_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_10MIROC6_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_OHC_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_OHC_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_OHC_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_OHC_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_OHC_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_PO_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_PO_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_PO_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_PO_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_Extended_NOAA_PO_1996_2025_seed0": [
+          1000,
+          true
+        ]
+      }
+    },
+    "DT01_20CMIP6": {
+      "job": 12041977,
+      "accounting": {
+        "0": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "1": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "2": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "4": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "5": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "7": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "8": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "3": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "6": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "9": [
+          "COMPLETED",
+          "0:0"
+        ]
+      },
+      "runs": {
+        "DT01_20CMIP6_NOAA_10MIROC6_10CanESM5_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_10MIROC6_10CanESM5_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_10MIROC6_10CanESM5_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_10MIROC6_10CanESM5_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_10MIROC6_10CanESM5_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_20CMIP6_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_20CMIP6_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_20CMIP6_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_20CMIP6_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_20CMIP6_NOAA_20CMIP6_1996_2025_seed0": [
+          1000,
+          true
+        ]
+      }
+    }
+  }
+}

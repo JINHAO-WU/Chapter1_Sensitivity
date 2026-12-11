@@ -1,0 +1,44 @@
+# Local data and NetCDF grids (root Data/ and experiment subdirectories)
+**/Data/
+*.nc
+
+# Local-only archives, seminar decks, and heavy diagram assets
+/archive/
+/Presentations/
+/shared_assets/
+
+# Model checkpoints, Optuna databases, predictions, figures, and heavy detail CSVs
+**/Predictions/
+**/Optuna/
+**/Tuned/
+**/figures/
+**/tables/figure_data/
+**/tables/five_window_tuning/
+**/paired_monthly.csv
+**/status/figure_qa/
+*.pickle
+*.pkl
+*.pt
+*.pth
+*.db
+*.sqlite
+*.sqlite3
+
+# Locks, temporary files, compressed archives, logs, and local agent configs
+*.lock
+*.tmp
+*.incoming
+*.zip
+*.tar.gz
+~$*
+debug.log
+/AGENTS.md
+/CLAUDE.md
+/.agents/
+
+# Python caches and notebook checkpoints
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.pycache_tmp/
+/.ipynb_checkpoints/

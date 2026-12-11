@@ -1,0 +1,11 @@
+# Existing scientific runtime. Do not upgrade a running study's environment.
+torch>=2.0
+optuna>=4.0
+skorch>=1.3
+numpy
+pandas
+xarray
+netCDF4
+scipy
+scikit-learn
+psutil

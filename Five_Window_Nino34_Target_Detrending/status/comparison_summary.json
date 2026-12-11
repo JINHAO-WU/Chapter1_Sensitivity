@@ -1,0 +1,16 @@
+{
+  "jasmin_checked_at_utc": "2026-12-11T09:42:24.073282+00:00",
+  "verified_refits": 50,
+  "task_total": 50,
+  "lead_rows": 900,
+  "paired_month_rows": 302400,
+  "original_DT01_reference_lead_rows_reproduced": 180,
+  "detrended_score_scale": "native",
+  "output_sha256": {
+    "task_coverage.csv": "82a4df3d332186defd660611ca15b35449f4b91e23ef143d42d8da6fe2310070",
+    "paired_monthly.csv": "7559d640112c3ac5a554667bf1e3a97d15161fb716138de84f78760c5581b6af",
+    "lead_metrics.csv": "3a8c5deb844e203f10bcecf9d51461d72e48b6fcd8913c0a9c6dc907295189a5",
+    "lead_counts_r_gt_0p5.csv": "800c24591601f538ccca5b9065ece37844b01edbfb92915a1258f713c79c7539",
+    "DT01_product_gaps.csv": "186d0d00f2c68d4b35d8b2ada7429b8311f7ca6d0fbfde7a88b3441fb5fcf376"
+  }
+}
