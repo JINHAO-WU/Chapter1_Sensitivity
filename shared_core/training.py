@@ -100,6 +100,7 @@ def prepare_data(config, paths):
             include_ohc="ohc" in config["variables"],
         )
     )
+    # Legacy "DT01" archive configs require calendar-month alignment between SST and labels.
     if config["experiment"] == "DT01" or config.get("align_sst_months"):
         sst_months = obs["sst"].time.dt.strftime("%Y-%m").values
         label_months = obs["enso"].time.dt.strftime("%Y-%m").values

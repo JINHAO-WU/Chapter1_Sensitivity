@@ -1,4 +1,4 @@
-"""Search full-detrending hyperparameters on CUDA/JASMIN, then refit winning models."""
+"""Legacy two-product SST search. Use run_jasmin_task.py for the five-window suites."""
 
 from pathlib import Path
 import time
@@ -6,7 +6,7 @@ import time
 import torch
 
 import experiment_config as cfg
-from compare_with_dt01 import compare
+from compare_with_target_detrended import compare
 from shared_core import optuna_tpe_search as search
 from shared_core.pipeline_utils import file_hash, file_lock, package_versions, read_json, source_hashes
 from train_sst_only import prepare_training, train_product
@@ -32,15 +32,15 @@ def run_product(product):
             "sst": preprocessing["processing"],
         },
     }
-    paths = cfg.dt01_paths(product)
+    paths = cfg.target_detrended_paths(product)
     search_inputs = {
         "sst": cfg.prepared_sst(product),
-        "dt01_label": paths["label"],
-        "dt01_config": paths["config"],
-        "dt01_prediction": paths["prediction"],
+        "target_detrended_label": paths["label"],
+        "target_detrended_config": paths["config"],
+        "target_detrended_prediction": paths["prediction"],
     }
-    study_dir = cfg.TUNED_DIR / "Optuna" / product / f"{cfg.WINDOW_NAME}_seed{cfg.SEED}"
-    prediction_dir = cfg.TUNED_DIR / "Predictions"
+    study_dir = cfg.SST_ONLY_TUNED_DIR / "Optuna" / product / f"{cfg.WINDOW_NAME}_seed{cfg.SEED}"
+    prediction_dir = cfg.SST_ONLY_TUNED_DIR / "Predictions"
     manifest = {
         "schema_version": 1,
         "config": config,
@@ -96,7 +96,7 @@ def run():
         raise RuntimeError("A CUDA GPU (e.g., JASMIN orchid) is required to run Optuna studies.")
     for product in cfg.PRODUCTS:
         run_product(product)
-    compare(cfg.TUNED_DIR / "Predictions", cfg.TUNED_DIR / "comparison")
+    compare(cfg.SST_ONLY_TUNED_DIR / "Predictions", cfg.SST_ONLY_TUNED_DIR / "comparison")
 
 
 if __name__ == "__main__":

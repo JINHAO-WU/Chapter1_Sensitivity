@@ -1,4 +1,4 @@
-"""Compare DT01 against Chapter 1 for the same configuration and target window."""
+"""Compare target-detrended against original-target Chapter 1 forecasts for the same configuration and window."""
 
 from pathlib import Path
 import sys
@@ -31,7 +31,7 @@ FIGURE_DPI = 600
 FIGURE_SIZE_INCH = (8.6, 9.4)
 LEAD_TICKS = (1, 3, 6, 9, 12, 15, 18)
 BASELINE = ("chapter1", "Chapter 1 baseline", {"color": "#454545", "linestyle": "--", "linewidth": 1.15})
-DT01 = ("DT01_native", "Detrended targets", {"color": "#0072B2", "linestyle": "-", "linewidth": 1.45})
+TARGET_DETRENDED = ("target_detrended_native", "Target-detrended", {"color": "#0072B2", "linestyle": "-", "linewidth": 1.45})
 SCORE_COLUMNS = {"pearson_r": "Pearson correlation", "rmse_C": "RMSE (°C)"}
 PAIR_KEYS = ["configuration", "start_year", "end_year", "lead"]
 PAIRED_NOTE = "Retrospective tuning windows · Matched target months · Each experiment on its own target scale"
@@ -63,7 +63,7 @@ def save_figure(figure, name, scores, axes):
 
 def source_data():
     metrics = pd.read_csv(TABLES / "lead_metrics.csv", float_precision="round_trip")
-    score_columns = [f"{series}_{score}" for series, _, _ in (BASELINE, DT01) for score in SCORE_COLUMNS]
+    score_columns = [f"{series}_{score}" for series, _, _ in (BASELINE, TARGET_DETRENDED) for score in SCORE_COLUMNS]
     if metrics.duplicated(PAIR_KEYS).any() or set(metrics.configuration) - SOURCES.keys():
         raise ValueError("Unexpected or duplicate configurations, windows, or leads in the paired table")
     if set(zip(metrics.start_year, metrics.end_year)) - set(WINDOWS):
@@ -74,15 +74,15 @@ def source_data():
             raise ValueError(f"Incomplete lead pairing for {identity}")
     if not metrics.n_months.eq(30 * 12 - INPUT_MONTHS - LEADS).all():
         raise ValueError("Scores must use the same paired target-month count at every lead")
-    changes = [f"DT01_change_{score}" for score in SCORE_COLUMNS]
+    changes = [f"target_detrended_change_{score}" for score in SCORE_COLUMNS]
     return metrics[["batch", *PAIR_KEYS, "observation", "n_months", *score_columns, *changes]]
 
 
 def metric_limits(scores):
-    series_r = scores[["chapter1_pearson_r", "DT01_native_pearson_r"]].to_numpy()
+    series_r = scores[["chapter1_pearson_r", "target_detrended_native_pearson_r"]].to_numpy()
     finite_r = series_r[np.isfinite(series_r)]
     low_r = min(-0.05, np.floor(finite_r.min() * 20) / 20) if finite_r.size else -0.05
-    series_rmse = scores[["chapter1_rmse_C", "DT01_native_rmse_C"]].to_numpy()
+    series_rmse = scores[["chapter1_rmse_C", "target_detrended_native_rmse_C"]].to_numpy()
     return {
         "pearson_r": (max(-1, low_r), 1.025),
         "rmse_C": (max(0, np.floor(series_rmse.min() * 10) / 10), np.ceil(series_rmse.max() * 10) / 10),
@@ -102,7 +102,7 @@ def draw_panel(axis, data, score, limits, show_lead_ticks):
         axis.spines["bottom"].set_visible(False)
         axis.grid(False)
         return
-    for series, _, line_style in (DT01, BASELINE):
+    for series, _, line_style in (TARGET_DETRENDED, BASELINE):
         axis.plot(data.lead, data[f"{series}_{score}"], **line_style)
 
 
@@ -112,7 +112,7 @@ def draw_configuration(case, scores, limits):
     present = scores.start_year.nunique()
     title = SOURCES[case]
     figure.suptitle(f"{title}  ·  {present}/{len(WINDOWS)} windows", y=0.966, fontsize=13)
-    figure.legend(handles=[Line2D([], [], label=label, **style) for _, label, style in (BASELINE, DT01)],
+    figure.legend(handles=[Line2D([], [], label=label, **style) for _, label, style in (BASELINE, TARGET_DETRENDED)],
                   loc="upper center", bbox_to_anchor=(0.5, 0.935), ncol=2, frameon=False,
                   fontsize=9, handlelength=2.4, columnspacing=2.3)
 
@@ -136,14 +136,14 @@ def draw_configuration(case, scores, limits):
 
     figure.supxlabel("Forecast lead (months)", y=0.047, fontsize=10)
     figure.text(0.5, 0.021, PAIRED_NOTE, ha="center", fontsize=8, color="0.3")
-    save_figure(figure, f"DT01_vs_Chapter1_{case}", scores, list(grid.flat))
+    save_figure(figure, f"Target_Detrended_vs_Original_{case}", scores, list(grid.flat))
 
 
 def main():
     configure_publication_style()
     scores = source_data()
     if scores.empty:
-        raise ValueError("No verified DT01 and Chapter 1 pairs are available")
+        raise ValueError("No verified target-detrended and original-target pairs are available")
     limits = metric_limits(scores)
     for case in SOURCES:
         data = scores.loc[scores.configuration.eq(case)].sort_values(["start_year", "lead"])

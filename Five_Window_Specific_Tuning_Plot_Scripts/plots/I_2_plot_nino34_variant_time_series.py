@@ -15,8 +15,8 @@ if str(_SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_ROOT))
 
 from A_basic_sources import (
-    FIGURE_ROOT, FORECAST_MONTHS, MAIN_WINDOW, SELECTED_WINDOWS, USE_DETRENDED_TARGETS,
-    get_dl_sources, load_forecasts,
+    FIGURE_ROOT, FORECAST_MONTHS, MAIN_WINDOW, PREDICTIONS_ROOT, SELECTED_WINDOWS,
+    USE_DETRENDED_TARGETS, get_dl_sources, load_forecasts,
 )
 from B_plot_lead_correlation import REFERENCE_R, average_monthly_forecasts, calculate_lead_metrics
 from I_1_plot_NOAA_HadISST_20CMIP6_skill_gain import get_comparison_source_pairs
@@ -44,7 +44,7 @@ SOURCE_TITLES = {
     "source_10": "NOAA+20CMIP6",
     "HadI_20CMIP6": "HadISST+20CMIP6",
 }
-SOURCE_GROUPS = (("source_1", "source_10"), ("source_2",) if USE_DETRENDED_TARGETS else ("source_2", "HadI_20CMIP6"))
+SOURCE_GROUPS = (("source_1", "source_10"), ("source_2", "HadI_20CMIP6"))
 PLOTTED_SOURCES = tuple(source for group in SOURCE_GROUPS for source in group)
 OBSERVATION_LABEL = "Detrended observation" if USE_DETRENDED_TARGETS else "Observation"
 STD_DDOF = 1
@@ -53,6 +53,14 @@ OBSERVATION_COLOR = "#1A1A1A"
 NOAA_PREDICTION_COLOR = "#0072B2"
 HADISST_AUGMENTED_COLOR = "#009E73"
 LEAD_REFERENCE_COLOR = "#888888"
+
+
+def source_groups_for_window(window):
+    """Include HadISST+20CMIP6 whenever its prediction pickle exists for this window."""
+    hadisst_20 = PREDICTIONS_ROOT / "HadI_20CMIP6" / f"{window[0]}_{window[1]}.pickle"
+    if hadisst_20.is_file():
+        return (("source_1", "source_10"), ("source_2", "HadI_20CMIP6"))
+    return (("source_1", "source_10"), ("source_2",))
 
 
 def prediction_color(source_id):
@@ -78,10 +86,11 @@ def calculate_correlation_and_std(monthly):
     return metrics.drop(columns="mse").sort_values(keys)
 
 
-def make_figure(paired, metrics, window, lead):
+def make_figure(paired, metrics, window, lead, source_groups):
     configure_publication_style()
+    plotted_sources = tuple(source for group in source_groups for source in group)
     figure, axes = plt.subplots(
-        len(SOURCE_GROUPS), 3, figsize=FIGURE_SIZE, sharex="col", sharey="col",
+        len(source_groups), 3, figsize=FIGURE_SIZE, sharex="col", sharey="col",
         gridspec_kw={"width_ratios": (2.15, 1, 1)}, squeeze=False,
     )
     figure.subplots_adjust(left=.074, right=.981, bottom=.135, top=.845, wspace=.14, hspace=.29)
@@ -89,9 +98,9 @@ def make_figure(paired, metrics, window, lead):
     figure.legend(
         handles=[
             Line2D([], [], color=prediction_color(source_id), label=f"SST ({SOURCE_TITLES[source_id]})")
-            for sources in SOURCE_GROUPS for source_id in sources
+            for sources in source_groups for source_id in sources
         ] + [Line2D([], [], color=OBSERVATION_COLOR, label=OBSERVATION_LABEL)],
-        loc="center", bbox_to_anchor=(.60, .962), ncol=len(PLOTTED_SOURCES) + 1, frameon=False, borderaxespad=0,
+        loc="center", bbox_to_anchor=(.60, .962), ncol=len(plotted_sources) + 1, frameon=False, borderaxespad=0,
         fontsize=8, handlelength=1.8, columnspacing=1.2,
     )
     axes[0, 0].set_title(f"Lead {lead} time series", pad=13, fontweight="bold")
@@ -104,7 +113,7 @@ def make_figure(paired, metrics, window, lead):
         metrics[["prediction_std_C", "observation_std_C"]], (0.0, 0.25), 0.25
     )
 
-    for row, sources in enumerate(SOURCE_GROUPS):
+    for row, sources in enumerate(source_groups):
         time_axis, r_axis, std_axis = axes[row]
         baseline = sources[0]
         observation = paired.loc[paired.source_id.eq(baseline)]
@@ -158,18 +167,18 @@ def make_figure(paired, metrics, window, lead):
 
 
 def load_paired_forecasts(window, leads=LEADS):
-    sources = get_dl_sources()
-    if USE_DETRENDED_TARGETS:
-        sources = [source for source in sources if source["id"] in PLOTTED_SOURCES]
-    else:
+    source_groups = source_groups_for_window(window)
+    plotted_sources = tuple(source for group in source_groups for source in group)
+    sources = [source for source in get_dl_sources() if source["id"] in plotted_sources]
+    if "HadI_20CMIP6" in plotted_sources:
         hadisst_augmented = get_comparison_source_pairs()[-1][1]
         sources.append({**hadisst_augmented, "label": "SST (HadISST+20CMIP6)"})
     forecasts = load_forecasts(windows=(window,), leads=leads, sources=sources, common_months=True)
     monthly = average_monthly_forecasts(forecasts)
-    monthly = monthly.loc[monthly.source_id.isin(PLOTTED_SOURCES)].copy()
+    monthly = monthly.loc[monthly.source_id.isin(plotted_sources)].copy()
     observations = {source["id"]: source["observation"] for source in sources}
     monthly["observation"] = monthly.source_id.map(observations)
-    for baseline, *augmented_sources in SOURCE_GROUPS:
+    for baseline, *augmented_sources in source_groups:
         comparison_columns = ["lead", "target_date", "observation", "real"]
         baseline_observations = monthly.loc[
             monthly.source_id.eq(baseline), comparison_columns
@@ -180,12 +189,14 @@ def load_paired_forecasts(window, leads=LEADS):
             ].sort_values(["lead", "target_date"]).reset_index(drop=True)
             if not baseline_observations.equals(augmented_observations):
                 raise ValueError(f"{baseline} and {source_id} do not share the same paired observations.")
-    if set(monthly.source_id) != set(PLOTTED_SOURCES):
+    if set(monthly.source_id) != set(plotted_sources):
         raise ValueError(f"Missing paired forecasts for {window}.")
     return monthly
 
 
 def plot_window(window):
+    source_groups = source_groups_for_window(window)
+    plotted_sources = tuple(source for group in source_groups for source in group)
     monthly = load_paired_forecasts(window)
     metrics = calculate_correlation_and_std(monthly)
     observations = monthly.drop_duplicates("source_id").set_index("source_id").observation
@@ -195,12 +206,12 @@ def plot_window(window):
     start, end = window
     for lead in TIME_SERIES_LEADS:
         paired = monthly.loc[monthly.lead.eq(lead), columns].sort_values(["source_id", "target_date"])
-        if set(paired.source_id) != set(PLOTTED_SOURCES):
+        if set(paired.source_id) != set(plotted_sources):
             raise ValueError(f"Missing paired months for {window} at lead {lead}.")
         stem = f"I_2_nino34_variant_time_series_{start}_{end}_lead{lead:02d}"
         paths = figure_output_paths(FIGURE_DIR / stem)
         check_output_paths([*paths, table_output_path(stem), table_output_path(f"{stem}_lead_metrics")])
-        figure = make_figure(paired, metrics, window, lead)
+        figure = make_figure(paired, metrics, window, lead, source_groups)
         FIGURE_DIR.mkdir(parents=True, exist_ok=True)
         save_publication_figure(figure, paths, bbox_inches=None)
         save_table(paired, stem)

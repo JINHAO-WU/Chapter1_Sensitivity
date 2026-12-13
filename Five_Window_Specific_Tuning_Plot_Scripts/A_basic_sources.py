@@ -82,6 +82,16 @@ RECORD_START_YEAR, RECORD_END_YEAR = 1871, 2025
 OBSERVATION_PATHS = _ACTIVE["observation_paths"]
 BASE_DETRENDING_CASES = {"NOAA", "HadISST"}
 TWENTY_MEMBER_CASES = {"NOAA_10MIROC6_10CanESM5", "NOAA_20CMIP6"}
+HADISST_SUPPLEMENTAL_CASES = {
+    "HadI_PO",
+    "HadI_OHC",
+    "HadI_10MIROC6",
+    "HadI_10MIROC6_10CanESM5",
+    "10CMIP6_eval_HadI",
+    "HadI_10CMIP6",
+    "HadI_10CMIP6_TL",
+    "HadI_20CMIP6",
+}
 
 SOURCE_DEFINITIONS = (
     ("source_1", "NOAA", "SST (NOAA)", "NOAA"),
@@ -128,6 +138,9 @@ def get_dl_sources(sample_size=None, *, detrended=USE_DETRENDED_TARGETS):
         directory = prediction_root / experiment
         source = dict(id=sid, experiment=experiment, label=label,
                       pickle_dir=directory, observation=observation, detrended=detrended)
+        if ACTIVE_EXPERIMENT == "full_detrending" and detrended:
+            source["data_mode"] = "full_detrending"
+            source["search_version"] = "full_detrending_equal_epochs_v1"
         if sample_size is not None:
             source["sample_size"] = int(sample_size)
         sources.append(source)
@@ -196,11 +209,25 @@ def validate_detrended_payload(payload, source, window, dates, input_months):
     """Verify the archive protocol and pair forecasts with native target values."""
     config = payload["config"]
     case = source["experiment"]
-    batch = ("DT01" if case in BASE_DETRENDING_CASES else
-             "DT01_20CMIP6" if case in TWENTY_MEMBER_CASES else "DT01_Extended")
-    product = "HadISST" if source["observation"] == "HadI" else "NOAA"
-    if (config["experiment"] != (batch if batch == "DT01" else case)
-            or config["search_version"] != batch or config["observation"] != product
+    # Legacy JASMIN archive batch identifiers ("DT01", "DT01_Extended", "DT01_20CMIP6", "DT01_HadISST")
+    # stored inside archived prediction metadata; kept for strict provenance validation.
+    if case in BASE_DETRENDING_CASES:
+        batch = "DT01"
+    elif case in TWENTY_MEMBER_CASES:
+        batch = "DT01_20CMIP6"
+    elif case in HADISST_SUPPLEMENTAL_CASES:
+        batch = "DT01_HadISST"
+    else:
+        batch = "DT01_Extended"
+    expected_observations = ("HadI", "HadISST") if source["observation"] == "HadI" else ("NOAA",)
+    expected_case = batch if batch == "DT01" else case
+    if source.get("data_mode") == "full_detrending":
+        expected_case = case
+        batch = "full_detrending_equal_epochs_v1"
+        if config.get("data_mode") != "full_detrending":
+            raise ValueError("Expected full-detrending predictors")
+    if (config["experiment"] != expected_case
+            or config["search_version"] != batch or config["observation"] not in expected_observations
             or tuple(map(int, config["validation_period"])) != tuple(window)
             or config["input_length"] != input_months or config["leading_time"] != FORECAST_MONTHS
             or config["validation_samples"] != len(dates) or config["seed"] != 0

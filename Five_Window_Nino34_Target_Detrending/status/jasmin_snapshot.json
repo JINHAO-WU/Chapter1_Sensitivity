@@ -421,6 +421,78 @@
           true
         ]
       }
+    },
+    "DT01_HadISST": {
+      "job": 13021675,
+      "accounting": {
+        "2": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "3": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "4": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "5": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "6": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "7": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "0": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "1": [
+          "COMPLETED",
+          "0:0"
+        ]
+      },
+      "runs": {
+        "DT01_HadISST_HadI_10MIROC6_10CanESM5_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_HadI_20CMIP6_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_HadI_10CMIP6_TL_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_HadI_10CMIP6_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_10CMIP6_eval_HadI_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_HadI_10MIROC6_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_HadI_OHC_1996_2025_seed0": [
+          1000,
+          true
+        ],
+        "DT01_HadISST_HadI_PO_1996_2025_seed0": [
+          1000,
+          true
+        ]
+      },
+      "checked_at_utc": "2026-12-13T14:28:07.848390+00:00"
     }
   }
 }

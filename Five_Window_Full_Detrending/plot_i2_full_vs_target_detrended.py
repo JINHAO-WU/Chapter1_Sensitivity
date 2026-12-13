@@ -1,4 +1,4 @@
-"""Compare target-detrended (DT01) and independently tuned full-detrending hindcasts in the I2 layout."""
+"""Compare target-detrended and independently tuned full-detrending hindcasts in the I2 layout."""
 
 from pathlib import Path
 import sys
@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 import experiment_config as cfg
-from compare_with_dt01 import lead_metrics, read_prediction
+from compare_with_target_detrended import lead_metrics, read_prediction
 from shared_core.pipeline_utils import file_hash, read_json
 from Five_Window_Specific_Tuning_Plot_Scripts.lib.plot_style import (
     configure_publication_style,
@@ -25,19 +25,19 @@ from Five_Window_Specific_Tuning_Plot_Scripts.lib.plot_style import (
 
 # Configuration
 SELECTED_LEADS = (6, 8, 11, 12)
-PREDICTIONS = cfg.TUNED_DIR / "Predictions"
-OUTPUT = cfg.TUNED_DIR / "figures" / "I_2_FullDetrend_vs_DT01"
+PREDICTIONS = cfg.SST_ONLY_TUNED_DIR / "Predictions"
+OUTPUT = cfg.SST_ONLY_TUNED_DIR / "figures" / "I_2_FullDetrend_vs_TargetDetrend"
 LEAD_TICKS = (1, 3, 6, 9, 12, 15, 18)
 DPI = 360
 SERIES = {
     "observation": ("Observation", {"color": "#181818", "linewidth": 1.05}),
-    "dt01": ("Target detrended (DT01)", {"color": "#656565", "linestyle": (0, (3, 2)), "linewidth": 1.05}),
-    "dt02": ("Full detrended (Optuna)", {"color": "#0072B2", "linewidth": 1.2}),
+    "target_detrended": ("Target-detrended", {"color": "#656565", "linestyle": (0, (3, 2)), "linewidth": 1.05}),
+    "full_detrended": ("Full-detrended (Optuna)", {"color": "#0072B2", "linewidth": 1.2}),
 }
 
 
 def read_paired_forecasts(product):
-    old_path = cfg.dt01_paths(product)["prediction"]
+    old_path = cfg.target_detrended_paths(product)["prediction"]
     new_path, _, manifest_path = cfg.prediction_paths(product, PREDICTIONS)
     manifest = read_json(manifest_path)
     if (
@@ -45,21 +45,21 @@ def read_paired_forecasts(product):
         or manifest["product"] != product
         or manifest["window"] != list(cfg.WINDOW)
         or manifest["selection_method"] != f"{cfg.EXPERIMENT} Optuna TPE"
-        or manifest["dt02_completed_trials"] != 1000
+        or manifest["full_detrending_completed_trials"] != 1000
         or manifest["prediction_sha256"] != file_hash(new_path)
-        or manifest["inputs"]["dt01_prediction"] != file_hash(old_path)
+        or manifest["inputs"]["target_detrended_prediction"] != file_hash(old_path)
     ):
-        raise ValueError(f"{product}: forecasts do not match the completed DT02 Optuna manifest")
+        raise ValueError(f"{product}: forecasts do not match the completed full-detrending Optuna manifest")
     old = read_prediction(old_path)
     new = read_prediction(new_path)
     dates = pd.DatetimeIndex(old["test_time_index"]).to_period("M")
     if not dates.equals(pd.DatetimeIndex(new["test_time_index"]).to_period("M")):
-        raise ValueError(f"{product}: DT01 and DT02 target dates differ")
+        raise ValueError(f"{product}: target-detrended and full-detrending target dates differ")
     np.testing.assert_array_equal(old["real_value"], new["real_value"])
     return dates, {
         "observation": np.asarray(old["real_value"], dtype=np.float64),
-        "dt01": np.asarray(old["predict_value"], dtype=np.float64),
-        "dt02": np.asarray(new["predict_value"], dtype=np.float64),
+        "target_detrended": np.asarray(old["predict_value"], dtype=np.float64),
+        "full_detrended": np.asarray(new["predict_value"], dtype=np.float64),
     }
 
 
@@ -85,7 +85,7 @@ def build_source_data():
                 "samples": len(observed),
                 "observation_sd_C": np.std(observed, ddof=1),
             }
-            for method in ("dt01", "dt02"):
+            for method in ("target_detrended", "full_detrended"):
                 stats = lead_metrics(observed, series[method])
                 scores.update({f"{method}_{name}": value for name, value in stats.items()})
             metric_rows.append(scores)
@@ -122,7 +122,7 @@ def plot_i2(selected_lead, months, scores, bound):
         time_axis.axhline(0, color="0.70", linewidth=0.7, zorder=1)
         time_axis.set_ylim(-bound, bound)
         time_axis.yaxis.set_major_locator(MultipleLocator(1))
-        for method in ("observation", "dt02", "dt01"):
+        for method in ("observation", "full_detrended", "target_detrended"):
             time_axis.plot(timeline["target_month"], timeline[f"{method}_C"], **SERIES[method][1])
 
         r_axis.axhline(0.5, color="0.64", linewidth=0.7, zorder=1)
@@ -133,7 +133,7 @@ def plot_i2(selected_lead, months, scores, bound):
         sd_axis.set_ylim(0, 1.2)
         sd_axis.yaxis.set_major_locator(MultipleLocator(0.4))
         sd_axis.plot(profile["lead"], profile["observation_sd_C"], **SERIES["observation"][1])
-        for method in ("dt02", "dt01"):
+        for method in ("full_detrended", "target_detrended"):
             r_axis.plot(profile["lead"], profile[f"{method}_pearson_r"], marker="o",
                         markersize=2.5, **SERIES[method][1])
             sd_axis.plot(profile["lead"], profile[f"{method}_prediction_sd_C"], **SERIES[method][1])
@@ -148,7 +148,7 @@ def plot_i2(selected_lead, months, scores, bound):
         axis.set(xlim=(0.65, cfg.LEADS + 0.35), xticks=LEAD_TICKS)
         axis.set_xlabel("Forecast lead (months)", fontsize=9.5)
 
-    stem = f"I_2_{cfg.EXPERIMENT}_vs_DT01_{cfg.WINDOW_NAME}_lead{selected_lead:02d}"
+    stem = f"I_2_{cfg.EXPERIMENT}_vs_Target_Detrended_{cfg.WINDOW_NAME}_lead{selected_lead:02d}"
     save_publication_figure(figure, [OUTPUT / f"{stem}.{ext}" for ext in ("png", "pdf")],
                             dpi=DPI, bbox_inches=None)
     plt.close(figure)
@@ -158,9 +158,9 @@ def main():
     configure_publication_style()
     months, scores = build_source_data()
     bound = int(np.ceil(months[[f"{method}_C" for method in SERIES]].abs().max().max() + 0.03))
-    if scores[["dt01_pearson_r", "dt02_pearson_r"]].min().min() < 0:
+    if scores[["target_detrended_pearson_r", "full_detrended_pearson_r"]].min().min() < 0:
         raise ValueError("Negative correlation requires changing the common plot scale")
-    if scores[["observation_sd_C", "dt01_prediction_sd_C", "dt02_prediction_sd_C"]].max().max() > 1.2:
+    if scores[["observation_sd_C", "target_detrended_prediction_sd_C", "full_detrended_prediction_sd_C"]].max().max() > 1.2:
         raise ValueError("Standard deviation exceeds the common plot scale")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for lead in SELECTED_LEADS:

@@ -1,4 +1,4 @@
-"""Compare full-detrending and target-detrended (DT01) forecasts on identical Niño 3.4 labels."""
+"""Compare full-detrending and target-detrended forecasts on identical Niño 3.4 labels."""
 
 import os
 import pickle
@@ -27,20 +27,20 @@ def read_prediction(path):
     return prediction
 
 
-def read_dt02_run(product, prediction_dir=None):
+def read_full_detrending_run(product, prediction_dir=None):
     prediction, weights, configuration = cfg.prediction_paths(product, prediction_dir)
     manifest = read_json(configuration)
-    baseline_hash = file_hash(cfg.dt01_paths(product)["prediction"])
+    baseline_hash = file_hash(cfg.target_detrended_paths(product)["prediction"])
     if (
         manifest["experiment"] != cfg.EXPERIMENT
         or manifest["product"] != product
         or manifest["window"] != list(cfg.WINDOW)
         or manifest["seed"] != cfg.SEED
-        or manifest["inputs"]["dt01_prediction"] != baseline_hash
+        or manifest["inputs"]["target_detrended_prediction"] != baseline_hash
         or manifest["prediction_sha256"] != file_hash(prediction)
         or manifest["weights_sha256"] != file_hash(weights)
     ):
-        raise ValueError(f"DT02 run does not match its manifest: {configuration}")
+        raise ValueError(f"Full-detrending run does not match its manifest: {configuration}")
     return manifest, read_prediction(prediction)
 
 
@@ -54,8 +54,8 @@ def lead_metrics(observed, predicted):
 
 
 def compare_product(product, prediction_dir=None):
-    old = read_prediction(cfg.dt01_paths(product)["prediction"])
-    _, new = read_dt02_run(product, prediction_dir)
+    old = read_prediction(cfg.target_detrended_paths(product)["prediction"])
+    _, new = read_full_detrending_run(product, prediction_dir)
     np.testing.assert_array_equal(new["real_value"], old["real_value"])
     rows = []
     first_lead_dates = pd.DatetimeIndex(old["test_time_index"]).to_period("M")
@@ -73,8 +73,8 @@ def compare_product(product, prediction_dir=None):
             "samples": len(target),
         }
         for metric, old_value in old_metrics.items():
-            row[f"dt01_{metric}"] = old_value
-            row[f"dt02_{metric}"] = new_metrics[metric]
+            row[f"target_detrended_{metric}"] = old_value
+            row[f"full_detrended_{metric}"] = new_metrics[metric]
             row[f"delta_{metric}"] = new_metrics[metric] - old_value
         rows.append(row)
     return rows
@@ -87,7 +87,7 @@ def compare(prediction_dir=None, comparison_dir=None):
     table = pd.DataFrame(rows)
     directory = cfg.COMPARISON_DIR if comparison_dir is None else comparison_dir
     directory.mkdir(parents=True, exist_ok=True)
-    destination = directory / f"DT02_vs_DT01_{cfg.WINDOW_NAME}_lead_metrics.csv"
+    destination = directory / f"Full_Detrending_vs_Target_Detrended_{cfg.WINDOW_NAME}_lead_metrics.csv"
     temporary = destination.with_suffix(f".{os.getpid()}.tmp")
     try:
         table.to_csv(temporary, index=False)

@@ -149,6 +149,16 @@ EXPERIMENTS = {
     ),
 }
 
+STANDARD_EXPERIMENTS = tuple(EXPERIMENTS)
+HADISST_VARIANTS = {
+    ("10CMIP6_eval_HadI" if name == "10CMIP6" else name.replace("NOAA", "HadI")): name
+    for name in STANDARD_EXPERIMENTS if name not in ("NOAA", "HadISST")
+}
+ALL_SPECS = {**EXPERIMENTS, **{
+    variant: dict(EXPERIMENTS[standard], observation="HadISST")
+    for variant, standard in HADISST_VARIANTS.items()
+}}
+
 EXPERIMENT_ALIASES = {
     "HadI": "HadISST",
 }
@@ -173,8 +183,8 @@ DEFAULT_OPTIMIZER_SETTINGS = {
 def canonical_experiment_name(name):
     """Resolve legacy aliases (e.g., 'HadI' -> 'HadISST') and validate."""
     resolved = EXPERIMENT_ALIASES.get(name, name)
-    if resolved not in EXPERIMENTS:
-        valid = ", ".join(EXPERIMENTS)
+    if resolved not in ALL_SPECS:
+        valid = ", ".join(ALL_SPECS)
         raise ValueError(f"Unknown experiment {name!r}. Valid choices: {valid}")
     return resolved
 
@@ -255,7 +265,7 @@ def resolve_data_paths(
 ):
     """Return input NetCDF file paths required by shared_core.training.prepare_data."""
     name = canonical_experiment_name(experiment_name)
-    case = EXPERIMENTS[name]
+    case = ALL_SPECS[name]
     root = Path(data_root)
     obs_product = case["observation"]
 
@@ -279,18 +289,15 @@ def resolve_data_paths(
     }
 
     if data_mode == "full_detrending":
-        if case["mode"] != "obs_only" or case["variables"] != ("sst",):
-            raise ValueError(
-                "DATA_MODE='full_detrending' currently supports SST-only observation "
-                "experiments ('NOAA', 'HadISST', 'NOAA_PO')."
-            )
         prepared_dir = (
             FULL_DETRENDING_ROOT / "Data" / "Prepared"
             if full_detrended_sst_dir is None
             else Path(full_detrended_sst_dir)
         )
         candidates = (
+            prepared_dir / "Obs" / "SST" / obs_sst_files[obs_product].name,
             prepared_dir / f"{obs_product}_SST_1871_2025_Full_Detrending.nc",
+            # Legacy pilot filename ("DT02" was the internal codename for full detrending).
             prepared_dir / f"{obs_product}_SST_1871_2025_DT02.nc",
         )
         obs_sst = next((p for p in candidates if p.is_file()), candidates[0])
@@ -302,13 +309,14 @@ def resolve_data_paths(
         obs_sst = obs_sst_files[obs_product]
         obs_enso = original_enso_files[obs_product]
 
+    predictor_root = prepared_dir if data_mode == "full_detrending" else root
     paths = {"obs_sst": obs_sst, "obs_enso": obs_enso}
     if "ohc" in case["variables"]:
-        paths["obs_ohc"] = root / "Obs" / "OHC" / "ohc300_SODA_ORAS5_1871-2025.nc"
+        paths["obs_ohc"] = predictor_root / "Obs" / "OHC" / "ohc300_SODA_ORAS5_1871-2025.nc"
 
     for member in case["members"]:
-        paths[f"sst:{member}"] = root / "CMIP6" / "SST" / f"sst_{member}.nc"
-        if data_mode == "target_detrending":
+        paths[f"sst:{member}"] = predictor_root / "CMIP6" / "SST" / f"sst_{member}.nc"
+        if data_mode in ("target_detrending", "full_detrending"):
             paths[f"enso:{member}"] = root / "Detrended" / "CMIP6" / f"{member}_Nino34.nc"
         else:
             paths[f"enso:{member}"] = root / "CMIP6" / "ENSO" / f"nino34_{member}.nc"
@@ -341,7 +349,7 @@ def build_experiment_config(
 ):
     """Build a complete configuration dict compatible with shared_core."""
     name = canonical_experiment_name(experiment_name)
-    case = EXPERIMENTS[name]
+    case = ALL_SPECS[name]
     region = REGIONS[case["region"]]
     split = build_window_splits(
         test_start_year,

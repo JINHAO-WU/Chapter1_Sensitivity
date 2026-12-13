@@ -1,4 +1,4 @@
-"""Configuration and task identities for the consolidated DT01 archive."""
+"""Configuration and task identities for the consolidated target-detrended archive."""
 
 from pathlib import Path
 import sys
@@ -20,11 +20,21 @@ LEADS = 18
 SEED = 0
 TRIALS = 1000
 SEARCH_FILES = ("best_params.json", "trial_summary.csv", "optuna_study.db", "sampler_state.pkl", "run_config.json")
+# Legacy JASMIN Slurm batch IDs preserved for archived Optuna/refit provenance checks.
 BATCH_CASES = {
     "DT01": ("NOAA", "HadISST"),
     "DT01_Extended": ("NOAA_PO", "NOAA_OHC", "NOAA_10MIROC6", "10CMIP6", "NOAA_10CMIP6", "NOAA_10CMIP6_TL"),
     "DT01_20CMIP6": ("NOAA_10MIROC6_10CanESM5", "NOAA_20CMIP6"),
 }
+# Keep the balanced five-window comparison above separate from this single-window array.
+HADISST_BATCH = "DT01_HadISST"
+ARCHIVE_CASES = {
+    **BATCH_CASES,
+    HADISST_BATCH: ("HadI_10MIROC6_10CanESM5", "HadI_20CMIP6", "HadI_10CMIP6_TL", "HadI_10CMIP6",
+                    "10CMIP6_eval_HadI", "HadI_10MIROC6", "HadI_OHC", "HadI_PO"),
+}
+BATCH_WINDOWS = {batch: WINDOWS for batch in BATCH_CASES}
+BATCH_WINDOWS[HADISST_BATCH] = ((1996, 2025),)
 
 # Resolve project modules whether launched from project root or this folder.
 for _path in (PROJECT_ROOT, ROOT):

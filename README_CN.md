@@ -38,8 +38,8 @@ Chapter1_Sensitivity/
 │  ├─ prepare_sst.py                         重网格、去季节循环、OLS 去线性趋势、按历月 z-score
 │  ├─ train_sst_only.py                      固定超参 CUDA 重训入口
 │  ├─ run_tuned_experiment.py                纯 CUDA / JASMIN Optuna 搜索 + 重训入口
-│  ├─ compare_with_dt01.py                   与目标去趋势版（DT01）逐提前期对比
-│  └─ plot_i2_dt02_vs_dt01.py                时间序列与逐提前期技能/振幅对比图
+│  ├─ compare_with_target_detrended.py       与目标去趋势版逐提前期对比
+│  └─ plot_i2_full_vs_target_detrended.py    时间序列与逐提前期技能/振幅对比图
 ├─ Five_Window_Specific_Tuning_Plot_Scripts/ 论文正文与补充图表绘图及导表脚本
 │  ├─ A_basic_sources.py                     顶部单行开关 ACTIVE_EXPERIMENT 统一数据源
 │  ├─ plot_all.py                            一键批量绘制全部可用论文图件

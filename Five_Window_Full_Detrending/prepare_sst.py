@@ -43,44 +43,48 @@ def check_grid(sst):
 
 
 def standardize_after_detrending(sst):
-    """Return standardized SST, keeping the missing-data mask through all fits."""
+    """Detrend and standardize each grid cell separately by calendar month (ddof=0).
+
+    For every grid cell and calendar month (Jan-Dec), removes the full-record
+    linear trend (OLS with intercept, which also removes the calendar-month
+    climatology) using only valid years, then divides the residuals by their
+    calendar-month population standard deviation. Missing values remain NaN.
+    """
     if sst.ndim != 3 or sst.shape[0] % 12:
-        raise ValueError("SST must contain complete years starting in January")
+        raise ValueError("Input field must contain complete years starting in January")
     sst = np.asarray(sst, dtype=np.float64)
-    valid = np.isfinite(sst)
-    month_shape = (-1, 12, *sst.shape[1:])
-    valid_by_month = valid.reshape(month_shape)
-    month_count = valid_by_month.sum(axis=0)
-    anomalies = np.empty_like(sst).reshape(month_shape)
-    monthly_mean = np.where(valid, sst, 0).reshape(month_shape).sum(axis=0)
-    monthly_mean /= np.maximum(month_count, 1)
-    np.subtract(sst.reshape(month_shape), monthly_mean, out=anomalies)
-    anomalies[~valid_by_month] = 0
+    n_years = sst.shape[0] // 12
+    by_month = sst.reshape(n_years, 12, *sst.shape[1:])
+    valid = np.isfinite(by_month)
+    month_count = valid.sum(axis=0)
+    safe_count = np.maximum(month_count, 1)
 
-    # OLS with an intercept, using each cell's valid dates and elapsed monthly time.
-    time = np.arange(sst.shape[0], dtype=np.float64)[:, None, None]
-    count = np.maximum(valid.sum(axis=0), 1)
-    mean_time = (time * valid).sum(axis=0) / count
-    centered_time = np.where(valid, time - mean_time, 0)
-    time_ss = (centered_time**2).sum(axis=0)
-    anomalies = anomalies.reshape(sst.shape)
-    mean_anomaly = anomalies.sum(axis=0) / count
-    slope = (centered_time * anomalies).sum(axis=0) / np.where(time_ss > 0, time_ss, 1)
-    residuals = np.where(valid, anomalies - mean_anomaly - slope * centered_time, 0)
-    residual_slope = (centered_time * residuals).sum(axis=0) / np.where(time_ss > 0, time_ss, 1)
-    np.testing.assert_allclose(residual_slope, 0, atol=1e-12, rtol=0)
+    # Per-calendar-month OLS with intercept against elapsed year index.
+    years = np.arange(n_years, dtype=np.float64)[:, None, None, None]
+    mean_year = (years * valid).sum(axis=0) / safe_count
+    centered_year = np.where(valid, years - mean_year, 0.0)
+    year_ss = (centered_year**2).sum(axis=0)
 
-    # Use the post-detrending calendar-month mean and population SD at each cell.
-    residuals = residuals.reshape(month_shape)
-    mean_residual = residuals.sum(axis=0) / np.maximum(month_count, 1)
-    centered = np.where(valid_by_month, residuals - mean_residual, 0)
-    monthly_sd = np.sqrt((centered**2).sum(axis=0) / np.maximum(month_count, 1))
+    mean_value = np.where(valid, by_month, 0.0).sum(axis=0) / safe_count
+    centered_value = np.where(valid, by_month - mean_value, 0.0)
+    slope = (centered_year * centered_value).sum(axis=0) / np.where(year_ss > 0, year_ss, 1.0)
+    residuals = np.where(valid, centered_value - slope * centered_year, 0.0)
+
+    residual_slope = (centered_year * residuals).sum(axis=0) / np.where(year_ss > 0, year_ss, 1.0)
+    amplitude = np.maximum(1.0, np.abs(centered_value).max(axis=0))
+    np.testing.assert_allclose(residual_slope / amplitude, 0.0, atol=1e-12, rtol=0.0)
+
+    # Calendar-month population SD (ddof=0) on detrended residuals.
+    monthly_sd = np.sqrt((residuals**2).sum(axis=0) / safe_count)
     usable = monthly_sd > MIN_RESIDUAL_SD
-    # A constant month has no standardized anomaly. Keep its valid dates at zero.
-    standardized = np.divide(centered, monthly_sd, out=np.zeros_like(centered), where=usable)
-    standardized = np.where(valid_by_month, standardized, np.nan)
+    # A constant cell-month has no standardized anomaly; keep its valid dates at zero.
+    standardized = np.divide(residuals, monthly_sd, out=np.zeros_like(residuals), where=usable)
+    std_slope = (centered_year * np.where(valid, standardized, 0.0)).sum(axis=0) / np.where(year_ss > 0, year_ss, 1.0)
+    np.testing.assert_allclose(std_slope, 0.0, atol=1e-12, rtol=0.0)
+    standardized = np.where(valid, standardized, np.nan)
     return standardized.reshape(sst.shape).astype(np.float32), {
-        "max_abs_residual_slope_C_per_month": float(np.max(np.abs(residual_slope))),
+        "max_abs_residual_slope_native_units_per_year": float(np.max(np.abs(residual_slope))),
+        "max_abs_standardized_slope_per_year": float(np.max(np.abs(std_slope))),
         "grid_months_with_undefined_or_zero_sd": int(((~usable) & (month_count > 0)).sum()),
     }
 
@@ -113,11 +117,11 @@ def prepare_product(product):
         "product": product,
         "raw_filename": raw.name,
         "raw_sha256": file_hash(raw),
-        "dt01_sst_sha256": file_hash(archive),
+        "reference_sst_sha256": file_hash(archive),
         "recipe_sha256": file_hash(__file__),
         "cdo": cdo_version,
         "record": f"{cfg.RECORD[0]}–{cfg.RECORD[1]}",
-        "processing": "bilinear regridding, DT01 valid mask, calendar-month mean, OLS detrend, residual calendar-month z-score (ddof=0)",
+        "processing": "bilinear regridding, target-detrended valid mask, per-calendar-month OLS detrend, per-calendar-month z-score (ddof=0)",
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(output.with_suffix(".lock")):
@@ -129,7 +133,7 @@ def prepare_product(product):
                     print(f"{product}: using prepared SST {output}")
                     return output
                 if previous["experiment"] != cfg.EXPERIMENT or previous["product"] != product:
-                    raise ValueError(f"Existing file is not this DT02 SST product: {output}")
+                    raise ValueError(f"Existing file is not this full-detrending SST product: {output}")
             print(f"{product}: rebuilding prepared SST with changed provenance")
 
         with TemporaryDirectory(dir=output.parent, prefix="cdo_") as temporary:
@@ -150,15 +154,15 @@ def prepare_product(product):
                 raw_values = raw_sst.values
                 raw_valid = np.isfinite(raw_values)
                 if np.any(old_valid & ~raw_valid):
-                    raise ValueError(f"{product}: regridded raw SST is missing where DT01 was valid")
+                    raise ValueError(f"{product}: regridded raw SST is missing where target-detrended SST was valid")
                 values, checks = standardize_after_detrending(np.where(old_valid, raw_values, np.nan))
                 new_valid = np.isfinite(values)
-                checks["raw_values_excluded_by_dt01_mask"] = int(np.count_nonzero(raw_valid & ~old_valid))
+                checks["raw_values_excluded_by_reference_mask"] = int(np.count_nonzero(raw_valid & ~old_valid))
                 checks["valid_sst_values"] = int(new_valid.sum())
-                checks["dt01_valid_sst_values"] = int(old_valid.sum())
+                checks["reference_valid_sst_values"] = int(old_valid.sum())
                 checks["valid_mask_disagreements"] = int(np.count_nonzero(old_valid != new_valid))
                 if checks["valid_mask_disagreements"]:
-                    raise ValueError(f"{product}: DT01 and DT02 valid SST masks differ: {checks}")
+                    raise ValueError(f"{product}: reference and full-detrending valid SST masks differ: {checks}")
                 if not checks["valid_sst_values"]:
                     raise ValueError(f"{product}: no valid standardized SST")
                 sst = xr.DataArray(

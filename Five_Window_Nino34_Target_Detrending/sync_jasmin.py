@@ -1,4 +1,4 @@
-"""Archive formal DT01 artifacts from JASMIN without changing the source runs."""
+"""Archive formal target-detrended artifacts from JASMIN without changing the source runs."""
 
 import os
 from pathlib import Path
@@ -11,13 +11,14 @@ for _path in (_HERE.parent, _HERE):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from combined_config import BATCH_CASES, ROOT, SEARCH_FILES, SEED, STATUS, WINDOWS, result_paths
+from combined_config import ARCHIVE_CASES, BATCH_WINDOWS, HADISST_BATCH, ROOT, SEARCH_FILES, SEED, STATUS, result_paths
 
 
 # Configuration
 JASMIN_HOST = "jasmin-sci"
 SNAPSHOT = STATUS / "jasmin_snapshot.json"
-BATCHES = {"DT01": 11447762, "DT01_Extended": 11616379, "DT01_20CMIP6": 12041977}
+# Legacy JASMIN Slurm batch directory names and array Job IDs.
+BATCHES = {"DT01": 11447762, "DT01_Extended": 11616379, "DT01_20CMIP6": 12041977, HADISST_BATCH: 13021675}
 
 
 # Runs on the login host using only the standard library and Slurm accounting.
@@ -69,7 +70,7 @@ with gzip.GzipFile(fileobj=sys.stdout.buffer, mode="wb", compresslevel=2) as com
                 continue
             case, start, end, seed = tag.removeprefix(batch + "_").rsplit("_", 3)
             cases = case_orders[batch]
-            slot = starts.index(int(start)) * len(cases) + cases.index(case)
+            slot = windows[batch].index((int(start), int(end))) * len(cases) + cases.index(case)
             state = states.get(slot, [""])[0].split()[0] if states.get(slot) else ""
             if state in ("", "RUNNING", "PENDING", "COMPLETING", "CONFIGURING", "REQUEUED"):
                 continue
@@ -89,8 +90,8 @@ with gzip.GzipFile(fileobj=sys.stdout.buffer, mode="wb", compresslevel=2) as com
 def main():
     archived = []
     destinations = {SNAPSHOT.name: SNAPSHOT}
-    for batch, cases in BATCH_CASES.items():
-        for window in WINDOWS:
+    for batch, cases in ARCHIVE_CASES.items():
+        for window in BATCH_WINDOWS[batch]:
             for case in cases:
                 tag = f"{batch}_{case}_{window[0]}_{window[1]}_seed{SEED}"
                 optuna, prediction, weights = result_paths(case, window)
@@ -99,8 +100,7 @@ def main():
                 destinations.update({f"{batch}/runs/{tag}/{tag}_{name}": path for name, path in paths.items()})
                 if all(path.is_file() for path in paths.values()):
                     archived.append(tag)
-    setup = {"batches": BATCHES, "archived": archived, "case_orders": BATCH_CASES,
-             "starts": [window[0] for window in WINDOWS]}
+    setup = {"batches": BATCHES, "archived": archived, "case_orders": ARCHIVE_CASES, "windows": BATCH_WINDOWS}
     remote_code = "\n".join(f"{key} = {value!r}" for key, value in setup.items()) + "\n" + REMOTE_SCRIPT
     transfer = ROOT / ".jasmin_transfer.tar.gz"
     with transfer.open("wb") as stream:

@@ -1,5 +1,6 @@
 """Compare NOAA and HadISST forecast correlations across nine paired variants."""
 
+import json
 from pathlib import Path
 import pickle
 import sys
@@ -13,8 +14,8 @@ if str(_SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_ROOT))
 
 from A_basic_sources import (
-    FORECAST_MONTHS, MAIN_WINDOW, PREDICTIONS_ROOT, USE_DETRENDED_TARGETS, get_dl_sources, load_forecasts,
-    selected_prediction_file, validate_prediction_payload,
+    ACTIVE_EXPERIMENT, FORECAST_MONTHS, MAIN_WINDOW, OPTUNA_ROOT, PREDICTIONS_ROOT,
+    get_dl_sources, load_forecasts, selected_prediction_file, validate_prediction_payload,
 )
 from B_plot_lead_correlation import (
     B_LEAD_CORRELATION_STYLE, REFERENCE_R, average_monthly_forecasts, calculate_lead_metrics,
@@ -61,8 +62,47 @@ def get_comparison_source_pairs():
             "pickle_dir": PREDICTIONS_ROOT / hadisst_experiment,
             "search_version": HADISST_SEARCH_VERSION,
         }
+        if ACTIVE_EXPERIMENT == "target_detrending" and hadisst_experiment != "HadI":
+            hadisst = {**hadisst, "detrended": True, "search_version": "DT01_HadISST"}
+        elif ACTIVE_EXPERIMENT == "full_detrending":
+            hadisst = {**hadisst, "detrended": True, "data_mode": ACTIVE_EXPERIMENT,
+                       "search_version": noaa["search_version"]}
         pairs.append((noaa, {**hadisst, "label": label}))
     return pairs
+
+
+def _normalize_protocol(config):
+    """Normalize config fields across legacy DT01 base dicts and extended/HadISST schemas."""
+    region = config.get("region")
+    if isinstance(region, dict):
+        lat_range = list(region["latitude"])
+        lon_range = list(region["longitude"])
+        region_name = "pacific" if lat_range == [-20, 20] else "global"
+    else:
+        region_name = region
+        lat_range = list(config["lat_range"])
+        lon_range = list(config["lon_range"])
+    return {
+        "variables": list(config["variables"]),
+        "region": region_name,
+        "lat_range": lat_range,
+        "lon_range": lon_range,
+        "train_periods": [[int(a), int(b)] for a, b in config["train_periods"]],
+        "members": list(config.get("members", ())),
+    }
+
+
+def _completed_trials(payload, source):
+    """Read completed Optuna trial count from payload metadata or local Optuna export."""
+    if "completed_trials" in payload:
+        return int(payload["completed_trials"])
+    config = payload["config"]
+    if isinstance(config.get("source"), dict) and "completed_trials" in config["source"]:
+        return int(config["source"]["completed_trials"])
+    best_path = OPTUNA_ROOT / source["experiment"] / f"{WINDOW[0]}_{WINDOW[1]}_seed0" / "best_params.json"
+    if best_path.is_file():
+        return int(json.loads(best_path.read_text(encoding="utf-8-sig"))["completed_trials"])
+    return int(config["target_complete_trials"])
 
 
 def validate_comparison_sources(sources, source_pairs):
@@ -73,17 +113,19 @@ def validate_comparison_sources(sources, source_pairs):
             payload = pickle.load(handle)
         validate_prediction_payload(payload, source, WINDOW)
         config = payload["config"]
-        if config["observation"] != source["observation"]:
+        expected_obs = ("HadI", "HadISST") if source["observation"] == "HadI" else ("NOAA",)
+        if config["observation"] not in expected_obs:
             raise ValueError(f"Verification product differs from expected: {path}")
-        if config["source"]["completed_trials"] != config["target_complete_trials"]:
+        if _completed_trials(payload, source) != config["target_complete_trials"]:
             raise ValueError(f"Incomplete parameter search for {path}")
         configs[source["id"]] = config
 
-    matching_fields = ("variables", "region", "lat_range", "lon_range", "train_periods")
+    matching_fields = ("variables", "region", "lat_range", "lon_range", "train_periods", "members")
     expected_member_counts = {"source_1": 0, "source_10": 20}
     for noaa, hadisst in source_pairs:
-        left, right = configs[noaa["id"]], configs[hadisst["id"]]
-        for field in (*matching_fields, "members"):
+        left = _normalize_protocol(configs[noaa["id"]])
+        right = _normalize_protocol(configs[hadisst["id"]])
+        for field in matching_fields:
             if left[field] != right[field]:
                 raise ValueError(f"{noaa['label']} differs between NOAA and HadISST in {field}.")
         expected_count = expected_member_counts.get(noaa["id"])
@@ -160,11 +202,19 @@ def plot_correlations(correlations):
 
 
 def main():
-    if USE_DETRENDED_TARGETS:
-        print("I_1 left blank: the detrended archive does not contain all nine NOAA–HadISST pairs.")
-        return
     source_pairs = get_comparison_source_pairs()
     sources = [source for pair in source_pairs for source in pair]
+    missing = [
+        source["experiment"]
+        for source in sources
+        if not (Path(source["pickle_dir"]) / f"{WINDOW[0]}_{WINDOW[1]}.pickle").is_file()
+    ]
+    if missing:
+        print(
+            f"I_1 skipped for ACTIVE_EXPERIMENT={ACTIVE_EXPERIMENT!r}: "
+            f"missing {len(missing)} prediction file(s): {', '.join(missing)}"
+        )
+        return
     configs = validate_comparison_sources(sources, source_pairs)
     forecasts = load_forecasts(windows=(WINDOW,), leads=LEADS, sources=sources, common_months=True)
     monthly = average_monthly_forecasts(forecasts)

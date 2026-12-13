@@ -16,7 +16,8 @@ for _path in (_HERE.parent, _HERE):
         sys.path.insert(0, str(_path))
 
 from combined_config import (
-    BASELINE_PREDICTIONS, BATCH_CASES, INPUT_MONTHS, LEADS, ROOT, SEED, STATUS, TRIALS, WINDOWS,
+    ARCHIVE_CASES, BASELINE_PREDICTIONS, BATCH_CASES, BATCH_WINDOWS, HADISST_BATCH,
+    INPUT_MONTHS, LEADS, ROOT, SEARCH_FILES, SEED, STATUS, TRIALS,
     result_paths, training_data_path,
 )
 from shared_core import optuna_tpe_search as search, pipeline_utils as run_io, training
@@ -24,8 +25,8 @@ from shared_core.data_utils import set_random_seed
 
 
 # Configuration for an explicit supplemental refit, if ever needed.
-REFIT_CASE = os.environ.get("DT01_COMBINED_REFIT_CASE", "")
-REFIT_WINDOW = os.environ.get("DT01_COMBINED_REFIT_WINDOW", "")
+REFIT_CASE = os.environ.get("TARGET_DETRENDED_REFIT_CASE", os.environ.get("DT01_COMBINED_REFIT_CASE", ""))
+REFIT_WINDOW = os.environ.get("TARGET_DETRENDED_REFIT_WINDOW", os.environ.get("DT01_COMBINED_REFIT_WINDOW", ""))
 BASELINE_NAMES = {"HadISST": "HadI"}
 
 
@@ -50,8 +51,9 @@ def read_prediction(path, dates):
 def validate_study(run, batch, case, window, provenance):
     recorded = run_io.read_json(run / "run_config.json")
     config = recorded["config"]
+    # "DT01" is the legacy JASMIN archive batch ID for the base NOAA/HadISST runs.
     base_run = batch == "DT01"
-    observation = case if base_run else "NOAA"
+    observation = case if base_run else ("HadI" if batch == HADISST_BATCH else "NOAA")
     if (config["seed"] != SEED or config["target_complete_trials"] != TRIALS
             or config["input_length"] != INPUT_MONTHS or config["leading_time"] != LEADS
             or config["validation_samples"] != 30 * 12 - INPUT_MONTHS - LEADS
@@ -119,8 +121,8 @@ def paired_months(batch, case, window, config, paths, prediction, provenance):
         "target_month": pd.PeriodIndex.from_ordinals(months.ravel(), freq="M").to_timestamp(),
         "chapter1_prediction_C": baseline["predict_value"].ravel(),
         "original_observation_C": original.ravel(),
-        "DT01_prediction_native_C": prediction["predict_value"].ravel(),
-        "DT01_observation_native_C": native.ravel(),
+        "target_detrended_prediction_native_C": prediction["predict_value"].ravel(),
+        "target_detrended_observation_native_C": native.ravel(),
     })
 
 
@@ -145,6 +147,7 @@ def recover_refit(prediction_path, weight_path, config, best, manifest, paths):
     if not torch.cuda.is_available() or run_io.package_versions() != manifest["packages"]:
         raise RuntimeError("Supplemental refit requires CUDA and the original study package versions")
     training_config = config
+    # Legacy "DT01" archive configs store region/year bounds in nested fields.
     if config["experiment"] == "DT01":
         training_config = {**config, "lat_range": config["region"]["latitude"],
                            "lon_range": config["region"]["longitude"], "time_range": ["1871", "2025"],
@@ -180,9 +183,9 @@ def recover_refit(prediction_path, weight_path, config, best, manifest, paths):
         })
 
 
-def collect_results(snapshot, provenance, refit_task=None, include_baseline=True):
-    expected_tasks = [(batch, index, case, window) for batch, cases in BATCH_CASES.items()
-                      for index, (window, case) in enumerate((w, case) for w in WINDOWS for case in cases)]
+def collect_results(snapshot, provenance, refit_task=None, include_baseline=True, batches=BATCH_CASES):
+    expected_tasks = [(batch, index, case, window) for batch, cases in batches.items()
+                      for index, (window, case) in enumerate((w, case) for w in BATCH_WINDOWS[batch] for case in cases)]
     if refit_task and refit_task not in {(case, window) for _, _, case, window in expected_tasks}:
         raise ValueError(f"Unknown supplemental task: {refit_task}")
     rows, paired = [], []
@@ -206,6 +209,11 @@ def collect_results(snapshot, provenance, refit_task=None, include_baseline=True
                 row["result_status"] = "awaiting_archive"
             continue
         try:
+            if batch == HADISST_BATCH:
+                checksums = provenance["batches"][batch]["artifact_sha256"]
+                for path in [*(run / name for name in SEARCH_FILES), prediction_path, weight_path]:
+                    if run_io.file_hash(path) != checksums[path.relative_to(ROOT).as_posix()]:
+                        raise ValueError(f"JASMIN checksum mismatch: {path}")
             config, best, manifest, paths = validate_study(run, batch, case, window, provenance)
             row.update(best_trial=best["best_trial"], best_mean_mse=-best["best_score"],
                        best_params=json.dumps(best["best_params"], sort_keys=True))
@@ -222,7 +230,7 @@ def collect_results(snapshot, provenance, refit_task=None, include_baseline=True
             row.update(result_status="verified", refit_source=prediction.get("refit_source", "archived"), **hashes)
         except (OSError, ValueError, KeyError, AssertionError, RuntimeError, EOFError, pickle.UnpicklingError) as exc:
             row.update(result_status="validation_failed", detail=(str(exc).splitlines() or [type(exc).__name__])[0])
-    for batch in BATCH_CASES:
+    for batch in batches:
         records = [row for row in rows if row["batch"] == batch]
         if records:
             print(f"{batch}: {sum(row['result_status'] == 'verified' for row in records)}/{len(records)} verified.")
@@ -240,10 +248,10 @@ def main():
         if rows[0]["result_status"] != "verified":
             raise RuntimeError(rows[0].get("detail", rows[0]["result_status"]))
         return
-    # Default standalone mode: verify all 50 detrended studies and refits without requiring legacy baselines.
-    rows, _ = collect_results(snapshot, provenance, include_baseline=False)
+    # The supplemental HadISST runs have no five-window baseline comparison.
+    rows, _ = collect_results(snapshot, provenance, include_baseline=False, batches=ARCHIVE_CASES)
     verified = sum(row["result_status"] == "verified" for row in rows)
-    print(f"Standalone DT01 verification: {verified}/{len(rows)} verified.")
+    print(f"Standalone target-detrended verification: {verified}/{len(rows)} verified.")
     if verified != len(rows):
         failed = [row for row in rows if row["result_status"] != "verified"]
         raise RuntimeError(f"Verification failed for {len(failed)} task(s); first: {failed[0]}")

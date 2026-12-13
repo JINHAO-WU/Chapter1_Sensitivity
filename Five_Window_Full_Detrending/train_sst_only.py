@@ -12,15 +12,16 @@ import xarray as xr
 from skorch.helper import SliceDataset
 
 import experiment_config as cfg
-from compare_with_dt01 import read_dt02_run, read_prediction
+from compare_with_target_detrended import read_full_detrending_run, read_prediction
 from shared_core import data_utils, training
 from shared_core.pipeline_utils import atomic_json, atomic_pickle, file_hash, file_lock, read_json, replace_output
 
 
-def load_dt01_configuration(product, paths):
+def load_target_detrended_configuration(product, paths):
     archived = read_json(paths["config"])
     config = archived["config"]
     best = read_json(paths["params"])
+    # "DT01" is the legacy JASMIN archive batch identifier for the base NOAA/HadISST target-detrended runs.
     if (
         config["experiment"] != "DT01"
         or config["observation"] != product
@@ -33,11 +34,12 @@ def load_dt01_configuration(product, paths):
         or best["config"] != config
         or file_hash(paths["label"]) != archived["data_files"]["labels"]["sha256"]
     ):
-        raise ValueError(f"DT01 archive does not match the selected {product} protocol")
+        raise ValueError(f"Target-detrended archive does not match the selected {product} protocol")
 
-    # The archived reader's DT01 branch aligns SST and labels by calendar month.
+    # Align SST and target labels by calendar month via the shared training loader.
     fit_config = {
         **config,
+        "align_sst_months": True,
         "lat_range": config["region"]["latitude"],
         "lon_range": config["region"]["longitude"],
         "time_range": list(map(str, cfg.RECORD)),
@@ -49,8 +51,8 @@ def load_dt01_configuration(product, paths):
 
 
 def prepare_training(product):
-    paths = cfg.dt01_paths(product)
-    fit_config, best = load_dt01_configuration(product, paths)
+    paths = cfg.target_detrended_paths(product)
+    fit_config, best = load_target_detrended_configuration(product, paths)
     prepared = cfg.prepared_sst(product)
     with xr.open_dataset(prepared) as dataset:
         provenance = json.loads(dataset.attrs["provenance"])
@@ -73,26 +75,26 @@ def prepare_training(product):
 
 def train_product(product, *, selection=None, study_dir=None, prediction_dir=None, prepared=None):
     prediction_path, weight_path, config_path = cfg.prediction_paths(product, prediction_dir)
-    paths = cfg.dt01_paths(product)
+    paths = cfg.target_detrended_paths(product)
     inputs = {
         "sst": file_hash(cfg.prepared_sst(product)),
-        "dt01_label": file_hash(paths["label"]),
-        "dt01_config": file_hash(paths["config"]),
-        "dt01_prediction": file_hash(paths["prediction"]),
+        "target_detrended_label": file_hash(paths["label"]),
+        "target_detrended_config": file_hash(paths["config"]),
+        "target_detrended_prediction": file_hash(paths["prediction"]),
     }
     if selection is None:
-        inputs["dt01_best_params"] = file_hash(paths["params"])
+        inputs["target_detrended_best_params"] = file_hash(paths["params"])
     else:
-        inputs["dt02_best_params"] = file_hash(study_dir / "best_params.json")
-        inputs["dt02_optuna_db"] = file_hash(study_dir / "optuna_study.db")
+        inputs["full_detrending_best_params"] = file_hash(study_dir / "best_params.json")
+        inputs["full_detrending_optuna_db"] = file_hash(study_dir / "optuna_study.db")
         if selection != read_json(study_dir / "best_params.json"):
             raise ValueError(f"{product}: parameters differ from the completed study export")
     with file_lock(config_path.with_suffix(".lock")):
         if config_path.exists():
-            existing, _ = read_dt02_run(product, prediction_dir)
+            existing, _ = read_full_detrending_run(product, prediction_dir)
             if existing["inputs"] != inputs:
                 raise ValueError(f"{product}: saved run has different inputs")
-            print(f"{product}: using completed DT02 run")
+            print(f"{product}: using completed full-detrending run")
             return prediction_path
 
         if not torch.cuda.is_available():
@@ -100,15 +102,15 @@ def train_product(product, *, selection=None, study_dir=None, prediction_dir=Non
         if prepared is None:
             prepared = prepare_training(product)
         config, best, train, validation, old, target, preprocessing = prepared
-        selection_details = {"dt01_best_trial": best["best_trial"]}
+        selection_details = {"target_detrended_best_trial": best["best_trial"]}
         if selection is not None:
             config = selection["config"]
             best = selection
             selection_details = {
                 "selection_method": f"{cfg.EXPERIMENT} Optuna TPE",
-                "dt02_best_trial": best["best_trial"],
-                "dt02_completed_trials": best["completed_trials"],
-                "dt02_best_mean_mse_C2": -best["best_score"],
+                "full_detrending_best_trial": best["best_trial"],
+                "full_detrending_completed_trials": best["completed_trials"],
+                "full_detrending_best_mean_mse_C2": -best["best_score"],
             }
         device = "cuda"
         training.configure_torch(config)
@@ -170,7 +172,7 @@ def train_product(product, *, selection=None, study_dir=None, prediction_dir=Non
             "prediction_sha256": file_hash(prediction_path),
             "weights_sha256": file_hash(weight_path),
         })
-        read_dt02_run(product, prediction_dir)
+        read_full_detrending_run(product, prediction_dir)
     print(f"{product}: saved {prediction_path}")
     return prediction_path
 

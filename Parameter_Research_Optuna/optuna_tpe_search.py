@@ -68,7 +68,7 @@ DEVICE = "auto"
 CPU_THREADS = 4
 
 # Transfer-learning pretraining rule (used for NOAA_10CMIP6_TL):
-#   "fixed"               Pretrain for PRETRAIN_EPOCHS (default 10, matches DT01_Extended archive)
+#   "fixed"               Pretrain for PRETRAIN_EPOCHS (default 10, matches archived target-detrended TL runs)
 #   "same_as_finetuning"  Match pretraining epochs to each trial's sampled max_epochs
 PRETRAIN_EPOCH_RULE = "fixed"
 PRETRAIN_EPOCHS = 10

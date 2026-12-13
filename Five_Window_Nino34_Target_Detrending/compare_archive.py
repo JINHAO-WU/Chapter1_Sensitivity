@@ -1,4 +1,4 @@
-"""Compile verified DT01 refits and paired Chapter 1 lead metrics."""
+"""Compile verified target-detrended refits and paired original-target lead metrics."""
 
 import os
 from pathlib import Path
@@ -22,7 +22,7 @@ SAMPLES_PER_WINDOW = 30 * 12 - INPUT_MONTHS - LEADS
 CORRELATION_THRESHOLD = 0.5
 SCORE_INPUTS = {
     "chapter1": ("chapter1_prediction_C", "original_observation_C"),
-    "DT01_native": ("DT01_prediction_native_C", "DT01_observation_native_C"),
+    "target_detrended_native": ("target_detrended_prediction_native_C", "target_detrended_observation_native_C"),
 }
 
 
@@ -54,23 +54,28 @@ def lead_scores(monthly):
                     for scale, (predicted, observed) in SCORE_INPUTS.items()}
         for scale, scores in measures.items():
             row.update({f"{scale}_{metric}": value for metric, value in scores.items()})
-        row.update({f"DT01_change_{metric}": value - measures["chapter1"][metric]
-                    for metric, value in measures["DT01_native"].items()})
+        row.update({f"target_detrended_change_{metric}": value - measures["chapter1"][metric]
+                    for metric, value in measures["target_detrended_native"].items()})
         rows.append(row)
     return pd.DataFrame(rows).sort_values(["start_year", "configuration", "lead"], ignore_index=True)
 
 
-def check_dt01_reference(metrics, provenance):
+def check_legacy_reference(metrics, provenance):
+    # Cross-check against the frozen historical JASMIN reference table (legacy "DT01" column names).
     original = STATUS / "DT01_reference_lead_metrics.csv"
     if provenance["reference_lead_metrics_sha256"] != file_hash(original):
         raise ValueError("JASMIN's reference metric table checksum differs from its manifest")
     keys = ["configuration", "start_year", "end_year", "lead"]
     ours = metrics.loc[metrics.batch == "DT01"].set_index(keys).sort_index()
-    comparable = ["n_months", *[column for column in ours.columns if column.startswith(("chapter1_", "DT01_native_"))]]
-    reference = pd.read_csv(original, usecols=["product", *keys[1:], *comparable])
-    reference = reference.rename(columns={"product": "configuration"}).set_index(keys).sort_index()
+    comparable = ["n_months", *[column for column in ours.columns if column.startswith(("chapter1_", "target_detrended_native_"))]]
+    reference_columns = [col.replace("target_detrended_native_", "DT01_native_") for col in comparable]
+    reference = pd.read_csv(original, usecols=["product", *keys[1:], *reference_columns])
+    reference = reference.rename(columns={
+        "product": "configuration",
+        **{old: new for old, new in zip(reference_columns, comparable)},
+    }).set_index(keys).sort_index()
     if not len(ours) or not ours.index.isin(reference.index).all() or not reference.index.is_unique:
-        raise ValueError("Merged DT01 results do not match the reference task identities")
+        raise ValueError("Merged target-detrended results do not match the reference task identities")
     pd.testing.assert_frame_equal(ours[comparable], reference.loc[ours.index, comparable],
                                   check_exact=False, atol=1e-12, rtol=1e-10)
     return len(ours)
@@ -80,7 +85,7 @@ def count_leads_above_threshold(metrics, tasks):
     keys = ["configuration", "start_year", "end_year"]
     counts = metrics.assign(
         chapter1_leads=metrics.chapter1_pearson_r.gt(CORRELATION_THRESHOLD),
-        detrended_leads=metrics.DT01_native_pearson_r.gt(CORRELATION_THRESHOLD),
+        detrended_leads=metrics.target_detrended_native_pearson_r.gt(CORRELATION_THRESHOLD),
     ).groupby(keys, as_index=False).agg(
         available_leads=("lead", "size"),
         chapter1_leads=("chapter1_leads", "sum"),
@@ -105,8 +110,10 @@ def observation_product_gaps(metrics):
         for variant in SCORE_INPUTS:
             score = f"{variant}_{measure}"
             result[f"{score}_NOAA_minus_HadISST"] = pairs[f"{score}_NOAA"] - pairs[f"{score}_HadISST"]
-        result[f"DT01_gap_change_{measure}"] = (result[f"DT01_native_{measure}_NOAA_minus_HadISST"] -
-                                               result[f"chapter1_{measure}_NOAA_minus_HadISST"])
+        result[f"target_detrended_gap_change_{measure}"] = (
+            result[f"target_detrended_native_{measure}_NOAA_minus_HadISST"]
+            - result[f"chapter1_{measure}_NOAA_minus_HadISST"]
+        )
     return result
 
 
@@ -133,10 +140,10 @@ def main():
         raise ValueError("Invalid unified task inventory")
     write_csv(TABLES / "task_coverage.csv", tasks)
     if not count:
-        raise ValueError("No verified DT01 refits. See task_coverage.csv for details.")
+        raise ValueError("No verified target-detrended refits. See task_coverage.csv for details.")
     if not has_baseline:
         print(
-            f"Verified {count}/{len(tasks)} DT01 refits (skipped paired original-target baseline tables "
+            f"Verified {count}/{len(tasks)} target-detrended refits (skipped paired original-target baseline tables "
             f"because {BASELINE_PREDICTIONS} is not present locally)."
         )
         return
@@ -145,9 +152,9 @@ def main():
     metrics = lead_scores(monthly)
     if (len(monthly), len(metrics)) != (count * LEADS * SAMPLES_PER_WINDOW, count * LEADS):
         raise ValueError("The output is incomplete or has duplicate leads")
-    matched = check_dt01_reference(metrics, provenance)
+    matched = check_legacy_reference(metrics, provenance)
     threshold_filename = "lead_counts_r_gt_0p5.csv"
-    gap_filename = "DT01_product_gaps.csv"
+    gap_filename = "target_detrended_product_gaps.csv"
     write_csv(TABLES / "paired_monthly.csv", monthly)
     write_csv(TABLES / "lead_metrics.csv", metrics)
     write_csv(TABLES / threshold_filename, count_leads_above_threshold(metrics, tasks))
@@ -155,13 +162,13 @@ def main():
     atomic_json(STATUS / "comparison_summary.json", {
         "jasmin_checked_at_utc": snapshot["checked_at_utc"], "verified_refits": count,
         "task_total": len(tasks), "lead_rows": len(metrics), "paired_month_rows": len(monthly),
-        "original_DT01_reference_lead_rows_reproduced": matched,
+        "legacy_reference_lead_rows_reproduced": matched,
         "detrended_score_scale": "native",
         "output_sha256": {name: file_hash(TABLES / name)
                           for name in ("task_coverage.csv", "paired_monthly.csv", "lead_metrics.csv",
                                        threshold_filename, gap_filename)},
     })
-    print(f"Verified {count}/{len(tasks)} refits and reproduced {matched} original DT01 lead scores.")
+    print(f"Verified {count}/{len(tasks)} refits and reproduced {matched} legacy reference lead scores.")
 
 
 if __name__ == "__main__":

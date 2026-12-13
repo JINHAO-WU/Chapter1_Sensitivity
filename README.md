@@ -38,8 +38,8 @@ Chapter1_Sensitivity/
 │  ├─ prepare_sst.py                         Regrid, remove seasonal cycle & linear trend, then monthly z-score
 │  ├─ train_sst_only.py                      Fixed-parameter CUDA refit entry point
 │  ├─ run_tuned_experiment.py                CUDA/JASMIN Optuna TPE search + refit entry point
-│  ├─ compare_with_dt01.py                   Lead-by-lead comparison against target-detrended forecasts
-│  └─ plot_i2_dt02_vs_dt01.py                Time-series and lead-skill comparison figure script
+│  ├─ compare_with_target_detrended.py       Lead-by-lead comparison against target-detrended forecasts
+│  └─ plot_i2_full_vs_target_detrended.py    Time-series and lead-skill comparison figure script
 ├─ Five_Window_Specific_Tuning_Plot_Scripts/ Manuscript figure & supplementary table scripts
 │  ├─ A_basic_sources.py                     Central top-level configuration (`ACTIVE_EXPERIMENT` switch)
 │  ├─ plot_all.py                            Batch runner for all available manuscript figures

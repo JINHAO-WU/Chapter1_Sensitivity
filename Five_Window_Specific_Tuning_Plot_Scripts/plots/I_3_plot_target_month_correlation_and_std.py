@@ -15,14 +15,13 @@ from B_plot_lead_correlation import MIN_SAMPLES, REFERENCE_R
 from I_2_plot_nino34_variant_time_series import (
     OBSERVATION_COLOR,
     OBSERVATION_LABEL,
-    PLOTTED_SOURCES,
-    SOURCE_GROUPS,
     SOURCE_TITLES,
     STD_DDOF,
     WINDOWS,
     load_paired_forecasts,
     prediction_color,
     plt,
+    source_groups_for_window,
 )
 from lib.analysis_output import check_output_paths, save_table, table_output_path
 from lib.comparison_axes import axis_ticks, expanded_limits
@@ -45,10 +44,10 @@ TARGET_MONTH_LABELS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "
 FIGURE_SIZE = (9.2, 4.55)
 
 
-def calculate_monthly_metrics(monthly):
+def calculate_monthly_metrics(monthly, plotted_sources):
     """Score paired forecasts for each target calendar month across years."""
     records = []
-    for source_id in PLOTTED_SOURCES:
+    for source_id in plotted_sources:
         source = monthly.loc[monthly.source_id.eq(source_id)]
         for month in TARGET_MONTHS:
             group = source.loc[source.target_month.eq(month)]
@@ -73,19 +72,20 @@ def calculate_monthly_metrics(monthly):
     return pd.DataFrame.from_records(records)
 
 
-def make_figure(metrics, window):
+def make_figure(metrics, window, source_groups):
     configure_publication_style()
+    plotted_sources = tuple(source for group in source_groups for source in group)
     figure, axes = plt.subplots(
-        len(SOURCE_GROUPS), 2, figsize=FIGURE_SIZE, sharex=True, sharey="col", squeeze=False,
+        len(source_groups), 2, figsize=FIGURE_SIZE, sharex=True, sharey="col", squeeze=False,
     )
     figure.subplots_adjust(left=.074, right=.981, bottom=.135, top=.79, wspace=.14, hspace=.29)
     figure.text(.074, .962, f"{window[0]}–{window[1]}  |  Lead {LEAD}", va="center", fontsize=12)
     figure.legend(
         handles=[
             Line2D([], [], color=prediction_color(source_id), label=f"SST ({SOURCE_TITLES[source_id]})")
-            for sources in SOURCE_GROUPS for source_id in sources
+            for sources in source_groups for source_id in sources
         ] + [Line2D([], [], color=OBSERVATION_COLOR, label=OBSERVATION_LABEL)],
-        loc="center", bbox_to_anchor=(.5, .903), ncol=len(PLOTTED_SOURCES) + 1, frameon=False, borderaxespad=0,
+        loc="center", bbox_to_anchor=(.5, .903), ncol=len(plotted_sources) + 1, frameon=False, borderaxespad=0,
         fontsize=8, handlelength=1.8, columnspacing=1.2,
     )
     axes[0, 0].set_title("Pearson correlation", pad=13, fontweight="bold")
@@ -95,7 +95,7 @@ def make_figure(metrics, window):
     std_limits = expanded_limits(
         metrics[["prediction_std_C", "observation_std_C"]], (0.0, 1.4), 0.2,
     )
-    for row, sources in enumerate(SOURCE_GROUPS):
+    for row, sources in enumerate(source_groups):
         r_axis, std_axis = axes[row]
         baseline = sources[0]
         observation_metrics = metrics.loc[metrics.source_id.eq(baseline)]
@@ -134,12 +134,14 @@ def make_figure(metrics, window):
 def plot_window(window):
     start, end = window
     window_id = f"{start}_{end}"
+    source_groups = source_groups_for_window(window)
+    plotted_sources = tuple(source for group in source_groups for source in group)
     stem = f"I_3_target_month_correlation_and_std_{window_id}_lead{LEAD:02d}"
     monthly = load_paired_forecasts(window, leads=(LEAD,))
-    metrics = calculate_monthly_metrics(monthly.assign(target_month=monthly.target_date.dt.month))
+    metrics = calculate_monthly_metrics(monthly.assign(target_month=monthly.target_date.dt.month), plotted_sources)
     paths = figure_output_paths(FIGURE_DIR / stem)
     check_output_paths([*paths, table_output_path(stem)])
-    figure = make_figure(metrics, window)
+    figure = make_figure(metrics, window, source_groups)
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
     save_publication_figure(figure, paths, bbox_inches=None)
     save_table(metrics, stem)
