@@ -226,6 +226,12 @@ def validate_detrended_payload(payload, source, window, dates, input_months):
         batch = "full_detrending_equal_epochs_v1"
         if config.get("data_mode") != "full_detrending":
             raise ValueError("Expected full-detrending predictors")
+    elif case == "NOAA_10CMIP6_TL":
+        batch = "target_detrending_equal_epochs_v1"
+        if (config.get("data_mode") != "target_detrending"
+                or config.get("pretrain_epoch_rule") != "same_as_finetuning"
+                or payload.get("completed_trials") != 1000):
+            raise ValueError("Expected the completed equal-epoch NOAA transfer rerun")
     if (config["experiment"] != expected_case
             or config["search_version"] != batch or config["observation"] not in expected_observations
             or tuple(map(int, config["validation_period"])) != tuple(window)

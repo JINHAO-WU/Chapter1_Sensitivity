@@ -57,7 +57,9 @@ def save_figure(figure, name, scores, axes):
     destination = FIGURES / OUTPUT_FOLDER
     destination.mkdir(parents=True, exist_ok=True)
     save_publication_figure(figure, figure_output_paths(destination / name), dpi=FIGURE_DPI, bbox_inches=None)
-    write_csv(TABLES / "figure_data" / f"{name}.csv", scores)
+    # Preserve the DT01 names consumed by the archived paired-figure tables.
+    legacy = scores.rename(columns=lambda col: col.replace("target_detrended_", "DT01_"))
+    write_csv(TABLES / "figure_data" / f"{name}.csv", legacy)
     plt.close(figure)
 
 
@@ -136,7 +138,7 @@ def draw_configuration(case, scores, limits):
 
     figure.supxlabel("Forecast lead (months)", y=0.047, fontsize=10)
     figure.text(0.5, 0.021, PAIRED_NOTE, ha="center", fontsize=8, color="0.3")
-    save_figure(figure, f"Target_Detrended_vs_Original_{case}", scores, list(grid.flat))
+    save_figure(figure, f"DT01_vs_Chapter1_{case}", scores, list(grid.flat))
 
 
 def main():

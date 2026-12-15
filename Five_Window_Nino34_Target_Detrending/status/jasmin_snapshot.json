@@ -253,26 +253,6 @@
           1000,
           true
         ],
-        "DT01_Extended_NOAA_10CMIP6_TL_1876_1905_seed0": [
-          1000,
-          true
-        ],
-        "DT01_Extended_NOAA_10CMIP6_TL_1906_1935_seed0": [
-          1000,
-          true
-        ],
-        "DT01_Extended_NOAA_10CMIP6_TL_1935_1964_seed0": [
-          1000,
-          true
-        ],
-        "DT01_Extended_NOAA_10CMIP6_TL_1966_1995_seed0": [
-          1000,
-          true
-        ],
-        "DT01_Extended_NOAA_10CMIP6_TL_1996_2025_seed0": [
-          1000,
-          true
-        ],
         "DT01_Extended_NOAA_10MIROC6_1876_1905_seed0": [
           1000,
           true
@@ -493,6 +473,54 @@
         ]
       },
       "checked_at_utc": "2026-12-13T14:28:07.848390+00:00"
+    },
+    "DT01_TL_Rerun": {
+      "job": 15893970,
+      "accounting": {
+        "0": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "1": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "2": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "3": [
+          "COMPLETED",
+          "0:0"
+        ],
+        "4": [
+          "COMPLETED",
+          "0:0"
+        ]
+      },
+      "runs": {
+        "DT01_TL_Rerun_NOAA_10CMIP6_TL_1876_1905_seed0": [
+          1000,
+          true
+        ],
+        "DT01_TL_Rerun_NOAA_10CMIP6_TL_1906_1935_seed0": [
+          1000,
+          true
+        ],
+        "DT01_TL_Rerun_NOAA_10CMIP6_TL_1935_1964_seed0": [
+          1000,
+          true
+        ],
+        "DT01_TL_Rerun_NOAA_10CMIP6_TL_1966_1995_seed0": [
+          1000,
+          true
+        ],
+        "DT01_TL_Rerun_NOAA_10CMIP6_TL_1996_2025_seed0": [
+          1000,
+          true
+        ]
+      },
+      "checked_at_utc": "2026-12-15T12:43:38.051747+00:00"
     }
   }
 }

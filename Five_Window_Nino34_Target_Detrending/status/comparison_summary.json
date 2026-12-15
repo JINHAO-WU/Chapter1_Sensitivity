@@ -1,5 +1,5 @@
 {
-  "jasmin_checked_at_utc": "2026-12-11T09:42:24.073282+00:00",
+  "jasmin_checked_at_utc": "2026-12-15T12:43:38.051747+00:00",
   "verified_refits": 50,
   "task_total": 50,
   "lead_rows": 900,
@@ -7,10 +7,10 @@
   "legacy_reference_lead_rows_reproduced": 180,
   "detrended_score_scale": "native",
   "output_sha256": {
-    "task_coverage.csv": "82a4df3d332186defd660611ca15b35449f4b91e23ef143d42d8da6fe2310070",
-    "paired_monthly.csv": "93cbb5594019c4246f509ccb1d2818f6437e52d2f9055a22f16b0bde482b5b2d",
-    "lead_metrics.csv": "96ecdb2c6f4822034dadf1e00e8ce3cf48c89dd80ecf61c0b1117072c297043b",
-    "lead_counts_r_gt_0p5.csv": "800c24591601f538ccca5b9065ece37844b01edbfb92915a1258f713c79c7539",
+    "task_coverage.csv": "7f8718a75617004a96d5e224b8afe2a512bf7ae006092c4dfeffcb0ae0b23ca1",
+    "paired_monthly.csv": "31e19fa1a10fca6115e750eaa6d65ef7913b44abaedf2eefcce52c7dad837f3b",
+    "lead_metrics.csv": "ab35f0f52b5fe5854692a1cc996f1efd9f42b49c6a110b59f389fad52bdd8dec",
+    "lead_counts_r_gt_0p5.csv": "9af969cc020157d7c5e92e76c05ea687f61ce460c2de3d2b489afdffa7b9f839",
     "target_detrended_product_gaps.csv": "4eb3554df500a9f9f34d15c9e45e2b86c200651a179caeafe0b1b19aefaa826a"
   }
 }

@@ -148,6 +148,11 @@ def main():
         )
         return
 
+    # Keep the original window and source order when the NOAA TL slot moves to its own job.
+    from combined_config import TL_BATCH
+    group_order = {name: i for i, name in enumerate(BATCH_CASES)}
+    group_order[TL_BATCH] = group_order["DT01_Extended"]
+    parts.sort(key=lambda part: (group_order[part.batch.iat[0]], part.start_year.iat[0]))
     monthly = pd.concat(parts, ignore_index=True)
     metrics = lead_scores(monthly)
     if (len(monthly), len(metrics)) != (count * LEADS * SAMPLES_PER_WINDOW, count * LEADS):
@@ -160,7 +165,8 @@ def main():
     write_csv(TABLES / threshold_filename, count_leads_above_threshold(metrics, tasks))
     write_csv(TABLES / gap_filename, observation_product_gaps(metrics))
     atomic_json(STATUS / "comparison_summary.json", {
-        "jasmin_checked_at_utc": snapshot["checked_at_utc"], "verified_refits": count,
+        "jasmin_checked_at_utc": max(snapshot["batches"][batch].get("checked_at_utc", snapshot["checked_at_utc"])
+                                     for batch in BATCH_CASES), "verified_refits": count,
         "task_total": len(tasks), "lead_rows": len(metrics), "paired_month_rows": len(monthly),
         "legacy_reference_lead_rows_reproduced": matched,
         "detrended_score_scale": "native",

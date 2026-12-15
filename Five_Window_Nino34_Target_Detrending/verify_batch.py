@@ -18,7 +18,7 @@ for _path in (_HERE.parent, _HERE):
 from combined_config import (
     ARCHIVE_CASES, BASELINE_PREDICTIONS, BATCH_CASES, BATCH_WINDOWS, HADISST_BATCH,
     INPUT_MONTHS, LEADS, ROOT, SEARCH_FILES, SEED, STATUS, TRIALS,
-    result_paths, training_data_path,
+    EXTENDED_STRIDE, TL_BATCH, TL_VERSION, result_paths, training_data_path,
 )
 from shared_core import optuna_tpe_search as search, pipeline_utils as run_io, training
 from shared_core.data_utils import set_random_seed
@@ -58,7 +58,8 @@ def validate_study(run, batch, case, window, provenance):
             or config["input_length"] != INPUT_MONTHS or config["leading_time"] != LEADS
             or config["validation_samples"] != 30 * 12 - INPUT_MONTHS - LEADS
             or tuple(map(int, config["validation_period"])) != window or config["smoke"]
-            or config["search_version"] != batch or config["observation"] != observation
+            or config["search_version"] != (TL_VERSION if batch == TL_BATCH else batch)
+            or config["observation"] != observation
             or config["experiment"] != (batch if base_run else case)):
         raise ValueError("Unexpected scientific protocol")
     best = search.validate_search(run, config)
@@ -68,7 +69,11 @@ def validate_study(run, batch, case, window, provenance):
     if batch_info["source_sha256"] != recorded["source_sha256"]:
         raise ValueError("The historical source hashes do not match this study")
     files = dict(recorded["data_files"])
-    if files.pop("data_manifest")["sha256"] != batch_info["original_data_manifest_sha256"]:
+    if batch == TL_BATCH:
+        if (config["data_mode"] != "target_detrending" or config["mode"] != "transfer"
+                or config["pretrain_epoch_rule"] != "same_as_finetuning"):
+            raise ValueError("Unexpected NOAA transfer protocol")
+    elif files.pop("data_manifest")["sha256"] != batch_info["original_data_manifest_sha256"]:
         raise ValueError("Unexpected original data manifest")
     expected_keys = {"sst", "labels"} if base_run else {"obs_sst", "obs_enso"}
     for member in config.get("members", ()):
@@ -130,8 +135,19 @@ def validate_refit(prediction_path, weight_path, config, best, manifest):
     dates = target_dates(config)
     prediction = read_prediction(prediction_path, dates)
     weight_hash = run_io.file_hash(weight_path)
-    if (prediction["config"] != config or prediction["best_trial"] != best["best_trial"]
-            or prediction["best_params"] != best["best_params"] or prediction["run_manifest"] != manifest
+    if prediction["config"] != config or prediction["best_params"] != best["best_params"]:
+        raise ValueError("Prediction configuration or parameters differ from the study")
+    if config["search_version"] == TL_VERSION:
+        refit = run_io.read_json(prediction_path.with_name(prediction_path.stem + "_refit_manifest.json"))
+        study = result_paths(config["experiment"], config["validation_period"])[0]
+        if (refit["config"] != config or refit["best_trial"] != best["best_trial"]
+                or refit["best_params"] != best["best_params"] or prediction["completed_trials"] != TRIALS
+                or refit["weights_sha256"] != weight_hash
+                or refit["prediction_sha256"] != run_io.file_hash(prediction_path)
+                or refit["selection_sha256"] != run_io.file_hash(study / "best_params.json")
+                or refit["study_manifest_sha256"] != run_io.file_hash(study / "run_config.json")):
+            raise ValueError("NOAA transfer refit manifest does not match study or outputs")
+    elif (prediction["best_trial"] != best["best_trial"] or prediction["run_manifest"] != manifest
             or prediction["run_manifest_sha256"] != run_io.json_hash(manifest)
             or prediction["weights_sha256"] != weight_hash):
         raise ValueError("Refit provenance differs from its Optuna study or weights")
@@ -184,8 +200,12 @@ def recover_refit(prediction_path, weight_path, config, best, manifest, paths):
 
 
 def collect_results(snapshot, provenance, refit_task=None, include_baseline=True, batches=BATCH_CASES):
-    expected_tasks = [(batch, index, case, window) for batch, cases in batches.items()
-                      for index, (window, case) in enumerate((w, case) for w in BATCH_WINDOWS[batch] for case in cases)]
+    expected_tasks = []
+    for batch, cases in batches.items():
+        stride = EXTENDED_STRIDE if batch == "DT01_Extended" else len(cases)
+        for i, window in enumerate(BATCH_WINDOWS[batch]):
+            for j, case in enumerate(cases):
+                expected_tasks.append((batch, i * stride + j, case, window))
     if refit_task and refit_task not in {(case, window) for _, _, case, window in expected_tasks}:
         raise ValueError(f"Unknown supplemental task: {refit_task}")
     rows, paired = [], []
@@ -209,9 +229,12 @@ def collect_results(snapshot, provenance, refit_task=None, include_baseline=True
                 row["result_status"] = "awaiting_archive"
             continue
         try:
-            if batch == HADISST_BATCH:
+            if batch in (HADISST_BATCH, TL_BATCH):
                 checksums = provenance["batches"][batch]["artifact_sha256"]
-                for path in [*(run / name for name in SEARCH_FILES), prediction_path, weight_path]:
+                artifacts = [*(run / name for name in SEARCH_FILES), prediction_path, weight_path]
+                if batch == TL_BATCH:
+                    artifacts.append(prediction_path.with_name(prediction_path.stem + "_refit_manifest.json"))
+                for path in artifacts:
                     if run_io.file_hash(path) != checksums[path.relative_to(ROOT).as_posix()]:
                         raise ValueError(f"JASMIN checksum mismatch: {path}")
             config, best, manifest, paths = validate_study(run, batch, case, window, provenance)

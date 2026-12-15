@@ -942,6 +942,151 @@
         "search/training.py": "743ac30a10cf7ef19bc88ee6237eb13c2abdb52bc15e5b0c0104d55260e36af5"
       },
       "original_data_manifest_sha256": "4724f6d166b748f2c6b449fa81d267f6bf573d7e3888892672a6430aa6dc83e8"
+    },
+    "DT01_TL_Rerun": {
+      "source_sha256": {
+        "shared_core/data_utils.py": "478a0c449842c239f748bd59cb34e1bdea04315abf4ea8060be8b653113ebe3d",
+        "shared_core/models.py": "6e914b41955e21990806310914c278f32aeaa00710c258e07e996c2850649340",
+        "shared_core/optuna_tpe_search.py": "29c4f06d21deea1d4bdc053a750afb127d3c3ff66e1d72f7a1911438b419f659",
+        "shared_core/pipeline_utils.py": "761f214a5a0aa15e7f6bb7d38f221e086f0bf98d2d66e1ca1a9569896526e6af",
+        "shared_core/read_data.py": "59e1cdd7d09a4cd547d2336bf99b031074a1e50b9155aa322f6eeb4fffc32621",
+        "shared_core/training.py": "48f5315435a9ef8910ca3eba1d5858a2c96c44541b31cbefab93b59a3ef6fe4e",
+        "run_jasmin_task.py": "47a5764460d11c3c2dce6b50c3e3d0f248d98141cad5985425887cd35a453dc1",
+        "experiment_config.py": "93e776effe7b9a7317fdf395b037786facce186c77d7f4b7bb54f405450986d3",
+        "shared_core/experiment_registry.py": "76a0dcb3d69f50995415749b7959f5565b37f333c41715785c0fc9248d082248"
+      },
+      "training_data": {
+        "obs_sst": {
+          "path": "Obs/SST/SST_NOAA_1871-2025.nc",
+          "original_sha256": "7da08d844bd6a424d476844361030433d1d1aa4a62c9e60339791b9d65631fa5"
+        },
+        "obs_enso": {
+          "path": "Detrended/Obs/NOAA_1871_2025_Nino34.nc",
+          "original_sha256": "2616f2274912d71e9b34ee4cdc156fe40015502b83012d827f740f54dc1985f4"
+        },
+        "sst:CanESM5_hist_r1": {
+          "path": "CMIP6/SST/sst_CanESM5_hist_r1.nc",
+          "original_sha256": "f620a8a351a99d9306bf4f72d1a45700da5575626cc3dc5fc4bdd422fc484969"
+        },
+        "enso:CanESM5_hist_r1": {
+          "path": "Detrended/CMIP6/CanESM5_hist_r1_Nino34.nc",
+          "original_sha256": "78a9b75fbc610d058f20a74f7cdc15347a2392f115503b3898bafb1aa35d5870"
+        },
+        "sst:CESM2_hist_r1": {
+          "path": "CMIP6/SST/sst_CESM2_hist_r1.nc",
+          "original_sha256": "6d5530aff6ce4b744a42cc9a69eb010896709eb18b08ecaf51eff24bb66c940c"
+        },
+        "enso:CESM2_hist_r1": {
+          "path": "Detrended/CMIP6/CESM2_hist_r1_Nino34.nc",
+          "original_sha256": "69e8aba7d94369d5d98678288047cb76f3cf7e8bc793ba2bbf0fc3df8e866695"
+        },
+        "sst:CMCC-CM2-SR5_hist_r1": {
+          "path": "CMIP6/SST/sst_CMCC-CM2-SR5_hist_r1.nc",
+          "original_sha256": "e27854f10cf52711a3c23ed89acc943d31ee1914d75a3d968a53b1f64525740b"
+        },
+        "enso:CMCC-CM2-SR5_hist_r1": {
+          "path": "Detrended/CMIP6/CMCC-CM2-SR5_hist_r1_Nino34.nc",
+          "original_sha256": "bda7cee263b16559b70f05f8ef3c0d7babc1d901b899069174e461b705ef0267"
+        },
+        "sst:EC-Earth3_hist_r1": {
+          "path": "CMIP6/SST/sst_EC-Earth3_hist_r1.nc",
+          "original_sha256": "8b813a63a357d90a0c93b98549abf2b4eea92d8cffa716d514055c26e9df22b8"
+        },
+        "enso:EC-Earth3_hist_r1": {
+          "path": "Detrended/CMIP6/EC-Earth3_hist_r1_Nino34.nc",
+          "original_sha256": "a11c0c729343991d6651a7e71baac47547057d65ae94fd7040317289a3c75c9f"
+        },
+        "sst:FGOALS-f3-L_hist_r1": {
+          "path": "CMIP6/SST/sst_FGOALS-f3-L_hist_r1.nc",
+          "original_sha256": "91319eaabb4e711fb56fa46eb5f3d831566cde5d96ddaed90d52a66969de5cb1"
+        },
+        "enso:FGOALS-f3-L_hist_r1": {
+          "path": "Detrended/CMIP6/FGOALS-f3-L_hist_r1_Nino34.nc",
+          "original_sha256": "806b45358899e8a492c39543cd56df45c3f760c94965321f374118a554c19a3b"
+        },
+        "sst:GFDL-CM4_hist_r1": {
+          "path": "CMIP6/SST/sst_GFDL-CM4_hist_r1.nc",
+          "original_sha256": "706e801f79ee5e4b08e1c561f573f9ae6a582d681098a3bcf594bd4dd86141fa"
+        },
+        "enso:GFDL-CM4_hist_r1": {
+          "path": "Detrended/CMIP6/GFDL-CM4_hist_r1_Nino34.nc",
+          "original_sha256": "6086a7ae087c99f44acecce6139f9517e539ddaae4dc507f7ff27188eb277b83"
+        },
+        "sst:MIROC6_hist_r1": {
+          "path": "CMIP6/SST/sst_MIROC6_hist_r1.nc",
+          "original_sha256": "9bf97de65a740a38a5259d38eeb9ab2906ee773a85ed63d2cc577cea38864e36"
+        },
+        "enso:MIROC6_hist_r1": {
+          "path": "Detrended/CMIP6/MIROC6_hist_r1_Nino34.nc",
+          "original_sha256": "9c86b789fbcb7a7dacb59c9faae04edf5c21d5fb01c6c2d75b9b447836f97ee5"
+        },
+        "sst:CIESM_hist_r1": {
+          "path": "CMIP6/SST/sst_CIESM_hist_r1.nc",
+          "original_sha256": "156133f8510a7a2a8737a79a3b45efd360b9e701c24429aa78eb9cf39a779868"
+        },
+        "enso:CIESM_hist_r1": {
+          "path": "Detrended/CMIP6/CIESM_hist_r1_Nino34.nc",
+          "original_sha256": "cd7fd583dc228adc02db8dc046a1cd5b6b7808a5730c6caad11fa9d1f013720e"
+        },
+        "sst:MRI-ESM2-0_hist_r1": {
+          "path": "CMIP6/SST/sst_MRI-ESM2-0_hist_r1.nc",
+          "original_sha256": "60417043f91f45a4b3ada80356e25b857efecf87b6a3464652fd3d1570865a3b"
+        },
+        "enso:MRI-ESM2-0_hist_r1": {
+          "path": "Detrended/CMIP6/MRI-ESM2-0_hist_r1_Nino34.nc",
+          "original_sha256": "fae5fd3f9ea8ff5175cef36fd83d16074130a7a384b388d8dd07fef48d8c9dd9"
+        },
+        "sst:NorCPM1_hist_r1": {
+          "path": "CMIP6/SST/sst_NorCPM1_hist_r1.nc",
+          "original_sha256": "cb7606367095eda2d557c18dd0aefa2676d5010a5b550192897a0c57ea9f33c0"
+        },
+        "enso:NorCPM1_hist_r1": {
+          "path": "Detrended/CMIP6/NorCPM1_hist_r1_Nino34.nc",
+          "original_sha256": "4537836c1c8b2047bed1a580bc317962b6e764891e0236da24d6d06f4849959a"
+        }
+      },
+      "artifact_sha256": {
+        "Optuna/NOAA_10CMIP6_TL/1876_1905_seed0/best_params.json": "f3e7d36a21b137b22a30f8a67bc40f0a627cd70c802ad550396e316efd495beb",
+        "Optuna/NOAA_10CMIP6_TL/1906_1935_seed0/best_params.json": "5ae8b0ba1991e9599621db12b32e5654a52f7347e00764f2304b0432f1f60189",
+        "Optuna/NOAA_10CMIP6_TL/1935_1964_seed0/best_params.json": "520e704f7470c6eccf4b5b7940909175e4d07453a1cd0e6523b035bcef09733c",
+        "Optuna/NOAA_10CMIP6_TL/1966_1995_seed0/best_params.json": "02da29529a649daf7bc9297ea5b8054c0b4d4821e09bb7a6486e63d48a5f89fc",
+        "Optuna/NOAA_10CMIP6_TL/1996_2025_seed0/best_params.json": "0c4254372ea6b6ada554348e7ad8b23cfded18037201572e4069bb54b78c977b",
+        "Optuna/NOAA_10CMIP6_TL/1876_1905_seed0/trial_summary.csv": "8a9ca16e61f3695cbf194f08fc7d2b8eed8ce29d62797a94e3a469bea82b6073",
+        "Optuna/NOAA_10CMIP6_TL/1906_1935_seed0/trial_summary.csv": "e28edb813a4bbd72350cd42eba0ec39f97333989c8aaca6f1d1c37ba3fbb3241",
+        "Optuna/NOAA_10CMIP6_TL/1935_1964_seed0/trial_summary.csv": "fbefd0b0da5e4f0da30cc75963bc1f5f37fd24caa6d3af648ee7745e5310a31e",
+        "Optuna/NOAA_10CMIP6_TL/1966_1995_seed0/trial_summary.csv": "0ac5e4b10a5cb7f1e15624cb4b3eb52f45f19ea598b9f00372cbd28c94587e7a",
+        "Optuna/NOAA_10CMIP6_TL/1996_2025_seed0/trial_summary.csv": "4bc0aa13bb561344aaca274a9ecbbcb8c3be2cc4c33bd8cccac266bc0ad34e35",
+        "Optuna/NOAA_10CMIP6_TL/1876_1905_seed0/optuna_study.db": "eb40db905d995e266afaf154125fad9b3ee6e048ea6ee619f8b9c7d0eef61e71",
+        "Optuna/NOAA_10CMIP6_TL/1906_1935_seed0/optuna_study.db": "226f54934d53f7ccf5f2c49687215db7502488cc9d7e3a3d45468c380b80eeee",
+        "Optuna/NOAA_10CMIP6_TL/1935_1964_seed0/optuna_study.db": "ada2f72286d9e3e6916325491da5a0a20c9395e7851d526f640108ee99f2942a",
+        "Optuna/NOAA_10CMIP6_TL/1966_1995_seed0/optuna_study.db": "0e5d4ebca48b392568f514ee5acfa0380845dda9c6a4c92e33d51c478dd08791",
+        "Optuna/NOAA_10CMIP6_TL/1996_2025_seed0/optuna_study.db": "1c74959e2f9bc663e55e35305ffac54db0dbab832663c3a6d42397e20e428ee9",
+        "Optuna/NOAA_10CMIP6_TL/1876_1905_seed0/sampler_state.pkl": "28cf0e02322a847024d5691329e66c5b1d38ab32a92d3b70e7f742b4fde4f767",
+        "Optuna/NOAA_10CMIP6_TL/1906_1935_seed0/sampler_state.pkl": "f7edee8c941f30dc1f3279fa84814886426afed77f192738be12a3ac4daa17ae",
+        "Optuna/NOAA_10CMIP6_TL/1935_1964_seed0/sampler_state.pkl": "dc30d8c7a6f3e4ca6bd471da7ee841b5d5cc6e087568787f5f89c5a71c2fe9da",
+        "Optuna/NOAA_10CMIP6_TL/1966_1995_seed0/sampler_state.pkl": "1b8cb3f852c59b20d0358a8976ca2384f07e76be9764350b27f5097249dab2f3",
+        "Optuna/NOAA_10CMIP6_TL/1996_2025_seed0/sampler_state.pkl": "08fa7d4cc988fb55270b2977e6caf5013aa81d20799a63282b7a59062c5c60ad",
+        "Optuna/NOAA_10CMIP6_TL/1876_1905_seed0/run_config.json": "c8ebd98ab4b32b7b58280002285503a41f9c4e0bd4f283dea91d6501b465a3ce",
+        "Optuna/NOAA_10CMIP6_TL/1906_1935_seed0/run_config.json": "03bff7db8efc89ab7d6c1e12d9a9b8db93732c314cfd600f2d097d9da8452640",
+        "Optuna/NOAA_10CMIP6_TL/1935_1964_seed0/run_config.json": "72f96bf3ab9f864d50e7c6b60593b8d4e803b55874e566e248b827699baa6a0e",
+        "Optuna/NOAA_10CMIP6_TL/1966_1995_seed0/run_config.json": "60a71e53222d4e55bc7c97eb392c71eed1d49bcd6e579f0dfc074c9adedd7a93",
+        "Optuna/NOAA_10CMIP6_TL/1996_2025_seed0/run_config.json": "63a9f0cb11e36a8afb27d04dde8bf7bb9bb3cb0fb896889854d7ec4af591b7b7",
+        "Predictions/NOAA_10CMIP6_TL/1876_1905.pickle": "eb754c020e7364156717872eb0cb9a199ee561eb7571f81f7bbde4c7709f9a59",
+        "Predictions/NOAA_10CMIP6_TL/1906_1935.pickle": "a31806bedf5d797d32fd7512bebab41869e9d0a6dbdec5c48b90003e51edf9b6",
+        "Predictions/NOAA_10CMIP6_TL/1935_1964.pickle": "338cc1718211d91f2ba5a1f22ec8ba29d816b6edbe65e9f36aa07ea45edd8ba5",
+        "Predictions/NOAA_10CMIP6_TL/1966_1995.pickle": "0810d2bad4870a72cfc443a87698e607cf04ede97235f0c72143bd5ec9d743ed",
+        "Predictions/NOAA_10CMIP6_TL/1996_2025.pickle": "80c5cae8364f5c2a491d9a1cd4893ddd8f050e4be5e6892b5cf5e39be76c9fa2",
+        "Predictions/NOAA_10CMIP6_TL/1876_1905_weights.pt": "1c07bf68a9006f45ce0b8ec11a608b16c7d26e69b812ba73905cd05df357403e",
+        "Predictions/NOAA_10CMIP6_TL/1906_1935_weights.pt": "470a8a4250dd4f96dc95bcc87a744c467fe505e6a9742ac896e9562f9264df0a",
+        "Predictions/NOAA_10CMIP6_TL/1935_1964_weights.pt": "0ccd8d028f258ae52da158e2f8351b592959383a8dee59e62093494e3ab9c5b1",
+        "Predictions/NOAA_10CMIP6_TL/1966_1995_weights.pt": "1ac6fa06ca89de25ccb9c3a9a1bdd0003f9a1a655bf1b7e87f0b305febbb26d1",
+        "Predictions/NOAA_10CMIP6_TL/1996_2025_weights.pt": "d435a59c805d150251c2c9e02170f49595458fbfc61d21748f574677a0d381d5",
+        "Predictions/NOAA_10CMIP6_TL/1876_1905_refit_manifest.json": "432eeed53473ca66473a140250b31f25d8b159a2c3b53b6071d76d1466afc8e7",
+        "Predictions/NOAA_10CMIP6_TL/1906_1935_refit_manifest.json": "63f8678c4007c47cd63430de375e83feaa53f7282227113bc8acb67e2e77def8",
+        "Predictions/NOAA_10CMIP6_TL/1935_1964_refit_manifest.json": "58bc3883a4bb5f7e30fc4889b36ce0592200d2d520c374cb98e31ab46d95b4a4",
+        "Predictions/NOAA_10CMIP6_TL/1966_1995_refit_manifest.json": "b597717d405941db3ad9e7230c113ba7e4962b993bc5dde405f3bff9ae866fc5",
+        "Predictions/NOAA_10CMIP6_TL/1996_2025_refit_manifest.json": "d4e77d088e5ee44fe3e1d201a662daa7721de3867a6c56aaf13d42d68b4b5bf1"
+      }
     }
   },
   "files": {

@@ -20,10 +20,15 @@ LEADS = 18
 SEED = 0
 TRIALS = 1000
 SEARCH_FILES = ("best_params.json", "trial_summary.csv", "optuna_study.db", "sampler_state.pkl", "run_config.json")
-# Legacy JASMIN Slurm batch IDs preserved for archived Optuna/refit provenance checks.
+TL_BATCH = "DT01_TL_Rerun"
+TL_CASE = "NOAA_10CMIP6_TL"
+TL_VERSION = "target_detrending_equal_epochs_v1"
+# The sixth slot in each original Extended window was the retired fixed-10 TL run.
+EXTENDED_STRIDE = 6
 BATCH_CASES = {
     "DT01": ("NOAA", "HadISST"),
-    "DT01_Extended": ("NOAA_PO", "NOAA_OHC", "NOAA_10MIROC6", "10CMIP6", "NOAA_10CMIP6", "NOAA_10CMIP6_TL"),
+    "DT01_Extended": ("NOAA_PO", "NOAA_OHC", "NOAA_10MIROC6", "10CMIP6", "NOAA_10CMIP6"),
+    TL_BATCH: (TL_CASE,),
     "DT01_20CMIP6": ("NOAA_10MIROC6_10CanESM5", "NOAA_20CMIP6"),
 }
 # Keep the balanced five-window comparison above separate from this single-window array.

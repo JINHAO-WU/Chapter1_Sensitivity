@@ -70,9 +70,10 @@ OPTUNA_SOURCE = "archived_target_detrending"
 SEARCH_VERSION = "local_tpe"
 
 # Transfer-learning pretraining rule (used for NOAA_10CMIP6_TL):
-#   "fixed"               Pretrain for PRETRAIN_EPOCHS (default 10, matches archived target-detrended TL runs)
 #   "same_as_finetuning"  Match pretraining epochs to the selected max_epochs
-PRETRAIN_EPOCH_RULE = "fixed"
+#                         (matches active archived target-detrended TL runs)
+#   "fixed"               Pretrain for PRETRAIN_EPOCHS (legacy pre-2026-12-15 fixed-10 setting)
+PRETRAIN_EPOCH_RULE = "same_as_finetuning"
 PRETRAIN_EPOCHS = 10
 
 # Output controls
